@@ -303,3 +303,7 @@ Package exports:
 ## License
 
 MIT (`publishConfig.access = public`).
+
+## Developer knowledge base
+
+Lessons learned across the TypeScript, iOS and Android SDKs (symptom, root cause, rule, how to verify) live in [docs/knowledge-base/](docs/knowledge-base/README.md). This is the main copy; the iOS and Android SDK READMEs link here. TypeScript and browser specifics: [platform-typescript.md](docs/knowledge-base/platform-typescript.md).
