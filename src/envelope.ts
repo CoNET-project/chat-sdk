@@ -159,3 +159,17 @@ export async function encryptOpaqueVoiceCommand(
 		}),
 	)
 }
+
+/** Route literal for one voice v3 chunk, as a binary OpenPGP message to the relay's route key. */
+export async function encryptVoiceChunkLiteral(
+	literal: Uint8Array,
+	routePublicKeyArmored: string,
+): Promise<string> {
+	const encryptionKeys = await readKey({ armoredKey: routePublicKeyArmored })
+	return armorToString(
+		await encrypt({
+			message: await createMessage({ binary: literal }),
+			encryptionKeys,
+		}),
+	)
+}

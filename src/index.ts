@@ -29,6 +29,24 @@ export {
 } from './envelope.js'
 export type { MailboxWorkEnvelope } from './envelope.js'
 export { postUrl } from './nodes.js'
+export {
+	VOICE_PAY_VALID_SEC,
+	buildVoiceListenV3,
+	newPaidVoiceChannel,
+	newVoiceChannelSecrets,
+	newVoiceUiKey,
+	parseVoiceChannelsWire,
+	voiceListenText,
+	voicePayText,
+} from './voice-v3.js'
+export type {
+	VoiceCallV3Config,
+	VoiceChannelWire,
+	VoiceChannelsWire,
+	VoiceOwnChannel,
+	VoicePayAuth,
+	VoicePeerChannel,
+} from './voice-v3.js'
 
 export type {
 	BeamioChatClient,

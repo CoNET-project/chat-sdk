@@ -4,6 +4,8 @@ Beamio CoNET Chat SDK — **runs the gossip transport entirely inside a Web Work
 
 > Motivation: running `openpgp.decrypt` + `ethers.verifyMessage` on the main thread caused a "UI freeze for tens of seconds after startup". This SDK moves all inbound decryption, outbound encryption, signing, and SSE connect/reconnect into a Worker. The main thread only orchestrates `postMessage` and dispatches events.
 
+> **Status (2026-11):** this tree is an older copy (0.2.x) of the SDK. The maintained spec and README live in SilentPassUI `vendor/conet-chat-sdk`. Parts of this README are out of date: Chat listens use `mailbox_listen` (not `mining` + `listenKind:'chat'`), and the 2026-11 privacy rollout (mailbox wrap on every send, one entry at a time, `streamKey`-sealed mailbox SSE, call offers only via the callee mailbox) changes the wire format without backward compatibility. This copy lacks the listen-health fixes of the maintained SDK (it reports `listening` on the entry's HTTP 200). See [CoNET Chat developer guide](https://gitbook.conet.network/l0/chat-developer-guide.html).
+
 ---
 
 ## Features

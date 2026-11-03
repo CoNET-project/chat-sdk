@@ -18,6 +18,8 @@ import type {
 	PresenceEvent,
 	StatusEvent,
 } from './types.js'
+import type { VoiceCallV3Config } from './voice-v3.js'
+import type { VoiceOfferArgs } from './types.js'
 
 /** Serialisable subset of config passed into the worker at init. */
 export interface WorkerInitPayload {
@@ -70,17 +72,12 @@ export type WorkerCommand =
 	| {
 			type: 'voiceListen'
 			reqId: number
+			/** Own voice channel of the v3 call. Without `call`: reopen that call's channels. */
 			sessionId: string
-			pushWakeup?: {
-				callId: string
-				calleeEoa: string
-				expiresAt: number
-				timestamp: number
-				/** Signed offer JSON. The worker encrypts it to the callee user PGP. */
-				offerText?: string
-				recipientPgp?: string
-			}
+			/** Voice protocol v3 call: own and peer channels (memory only). */
+			call?: VoiceCallV3Config
 	  }
+	| { type: 'voiceOffer'; reqId: number; offer: VoiceOfferArgs }
 	| { type: 'voiceUnlisten'; reqId: number; sessionId: string }
 	| { type: 'pause' }
 	| { type: 'resume' }

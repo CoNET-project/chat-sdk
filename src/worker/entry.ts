@@ -243,8 +243,17 @@ async function handle(cmd: WorkerInbound): Promise<void> {
 		}
 		case 'voiceListen': {
 			try {
-				const ok = await gossip!.startVoiceListen(cmd.sessionId, cmd.pushWakeup)
+				const ok = await gossip!.startVoiceListen(cmd.sessionId, cmd.call)
 				post({ type: 'ack', reqId: cmd.reqId, ok: true, result: { started: ok } })
+			} catch (ex) {
+				post({ type: 'ack', reqId: cmd.reqId, ok: false, error: (ex as Error)?.message ?? String(ex) })
+			}
+			return
+		}
+		case 'voiceOffer': {
+			try {
+				const result = await gossip!.sendVoiceOffer(cmd.offer)
+				post({ type: 'ack', reqId: cmd.reqId, ok: true, result })
 			} catch (ex) {
 				post({ type: 'ack', reqId: cmd.reqId, ok: false, error: (ex as Error)?.message ?? String(ex) })
 			}

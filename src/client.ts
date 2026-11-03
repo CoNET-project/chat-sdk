@@ -8,6 +8,7 @@
  *   new Worker(new URL('@beamio/chat-sdk/worker', import.meta.url), { type: 'module' })
  */
 
+import type { VoiceOfferArgs } from './types.js'
 import type {
 	BeamioChatClient,
 	BeamioChatConfig,
@@ -24,6 +25,7 @@ import type {
 	Unsubscribe,
 } from './types.js'
 import type { WorkerInbound, WorkerInitPayload, WorkerOutbound } from './protocol.js'
+import type { VoiceCallV3Config } from './voice-v3.js'
 
 export interface BeamioChatClientOptions {
 	/**
@@ -200,19 +202,14 @@ class BeamioChatClientImpl implements BeamioChatClient {
 		return !!r?.sent
 	}
 
-	async startVoiceListen(
-		sessionId: string,
-		pushWakeup?: {
-			callId: string
-			calleeEoa: string
-			expiresAt: number
-			timestamp: number
-			offerText?: string
-			recipientPgp?: string
-		},
-	): Promise<boolean> {
-		const r = await this.request<{ started: boolean }>({ type: 'voiceListen', reqId: 0, sessionId, pushWakeup })
+	async startVoiceListen(sessionId: string, call?: VoiceCallV3Config): Promise<boolean> {
+		const r = await this.request<{ started: boolean }>({ type: 'voiceListen', reqId: 0, sessionId, call }, 45_000)
 		return !!r?.started
+	}
+
+	async sendVoiceOffer(offer: VoiceOfferArgs): Promise<{ ok: boolean; pushed: boolean }> {
+		const r = await this.request<{ ok: boolean; pushed: boolean }>({ type: 'voiceOffer', reqId: 0, offer }, 30_000)
+		return { ok: !!r?.ok, pushed: !!r?.pushed }
 	}
 
 	async stopVoiceListen(sessionId: string): Promise<boolean> {

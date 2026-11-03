@@ -17,6 +17,8 @@
  *    the entry). Clients never set `X-CoNET-Hop-Sigs`.
  */
 
+import type { VoiceCallV3Config } from './voice-v3.js'
+
 /** A CoNET Guardian / entry / mailbox node descriptor. Mirrors the app `nodeInfo`. */
 export interface NodeInfo {
 	region: string
@@ -313,17 +315,13 @@ export interface BeamioChatClient {
 	): Promise<boolean>
 	postOwnMailboxCommand(command: Record<string, unknown>): Promise<boolean>
 	sendVoiceFrame(routerArmoredPublicKey: string, frame: Record<string, unknown>): Promise<boolean>
-	startVoiceListen(
-		sessionId: string,
-		pushWakeup?: {
-			callId: string
-			calleeEoa: string
-			expiresAt: number
-			timestamp: number
-			offerText?: string
-			recipientPgp?: string
-		},
-	): Promise<boolean>
+	/**
+	 * Voice protocol v3: open this side's paid voice + video channels. With
+	 * `call` a new call starts; without it the same call's channels reopen.
+	 */
+	startVoiceListen(sessionId: string, call?: VoiceCallV3Config): Promise<boolean>
+	/** Caller's offer to the callee mailbox (`voice_offer_store`, `push: 1`). */
+	sendVoiceOffer(offer: VoiceOfferArgs): Promise<{ ok: boolean; pushed: boolean }>
 	stopVoiceListen(sessionId: string): Promise<boolean>
 	on<K extends ChatEventName>(event: K, cb: ChatEventListener<K>): Unsubscribe
 	/** Probe mailbox listen-pool presence for the given contacts. */
@@ -336,4 +334,16 @@ export interface BeamioChatClient {
 	pause(): void
 	resume(): void
 	destroy(): void
+}
+
+export type VoiceOfferArgs = {
+	callId: string
+	/** Ring ID (32 hex): offer index and push handle, not a channel. */
+	sessionId: string
+	expiresAt: number
+	pushTimestamp: number
+	/** Callee user-PGP ciphertext of the signed offer. */
+	offerArmor: string
+	/** Callee mailbox route public key. */
+	calleeRoute: string
 }
