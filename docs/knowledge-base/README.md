@@ -62,6 +62,12 @@ SDK READMEs link here.
 - Only record confirmed conclusions. Mark anything not yet run on a device with
   the pending tag above.
 
+## Security audits
+
+- [2026-11-04: caller privacy in calls](../security/2026-11-04-caller-privacy-audit.md):
+  the call protocol does not leak the caller; RPC key lookups, Beamio API name
+  lookups and the on-chain history pointer do. Fixes and their status.
+
 ## Published references
 
 - [CoNET Chat whitepaper](https://gitbook.conet.network/applications/depin-chat-whitepaper.html):

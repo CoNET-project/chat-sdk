@@ -123,3 +123,9 @@ Known and accepted gaps: presence queries (`wallet_online_query`,
 protocol-level solution and must not be patched ad hoc. Native shells post over
 plain HTTP to entries; the operator accepted this because the payload is
 already layered ciphertext.
+
+The 2026-11-04 audit found three side channels that break this table for the
+RPC provider, the project's API and anyone reading the chain (key lookups and
+name lookups at call time, and the on-chain history pointer). See
+[the audit](../security/2026-11-04-caller-privacy-audit.md) for the findings and
+the fixes planned for the next release.
