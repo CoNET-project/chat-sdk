@@ -19,9 +19,10 @@ Every lesson uses the same four parts:
 Status tags:
 
 - **[Confirmed]**: verified on real devices or live nodes.
-- **[Pending device verification (RC3b)]**: the fix is written and unit-tested
-  or compiled, but has not yet run on a real device. Treat it as the intended
-  rule, not as proven behaviour.
+- **[Pending device verification (build)]**: the fix is written and unit-tested
+  or compiled, but has not yet passed on a real device. The brackets name the
+  test round or build that will verify it (for example RC3b, or Android
+  1.0.161). Treat it as the intended rule, not as proven behaviour.
 - **[Open]**: known problem, no fix agreed yet.
 
 ## Shared topics (all platforms)
@@ -31,7 +32,7 @@ Status tags:
 | [01-architecture.md](01-architecture.md) | Chat on Layer Minus: mailbox and entry, recipient-PGP plus mailbox layer, one entry at a time, sealed `streamKey` listen, `NoPush`, `no_route` |
 | [02-privacy-rules.md](02-privacy-rules.md) | Sender identity never leaks, key lookups without `from`, avatars from local cache only, no legacy compatibility |
 | [03-voice-v3.md](03-voice-v3.md) | Voice v3: callee-paid four channels, each side picks its own relays, nodes only verify the payment signature, early channel ready with callee retry |
-| [04-call-signaling-and-timing.md](04-call-signaling-and-timing.md) | Ringing receipt, Unreachable after five rings, 60 s ring window, pre-signed cancel and hang-up, busy, call records |
+| [04-call-signaling-and-timing.md](04-call-signaling-and-timing.md) | Ringing receipt, Unreachable after five rings, 60 s ring window, ring timeouts stop on answer, pre-signed cancel and hang-up, busy, call records |
 | [05-hidden-webview-hosts.md](05-hidden-webview-hosts.md) | Hidden crypto WebViews: silent failure after the OS reclaims them, watchdogs, rebuild and retry, "listening" only after the mailbox handshake |
 | [06-mailbox-drift-and-route-registration.md](06-mailbox-drift-and-route-registration.md) | Never move a mailbox because a chain read failed; `regiestChatRoute` must be wallet-signed |
 | [07-push-and-os-limits.md](07-push-and-os-limits.md) | Samsung force stop and deep sleep drop FCM, iOS background modes, nothing runs after the app exits, background listen pause |

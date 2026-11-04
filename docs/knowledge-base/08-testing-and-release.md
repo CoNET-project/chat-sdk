@@ -54,6 +54,21 @@
   (8BADF00D) while the phone locked during a dial with the chat keyboard open.
   Clear typed text and close the keyboard before lock tests.
 
+### Lesson: name the device and the call before reading a log **[Rule]**
+
+- **Rule**: with several phones and calls in one session, first confirm which
+  device the action was on, then match each finding to a call ID and the dial
+  time in the `[CallTiming]` trail. A user's "it hung up when I came back" was in
+  fact a page timer that fired 2 s before the app returned to the screen; only
+  the millisecond timeline showed the order. Note each device's clock offset.
+
+### Lesson: record call tests with an external tool **[Confirmed on Samsung]**
+
+- **Rule**: a phone's built-in screen recorder may be stopped by the system when a
+  call starts (Samsung, with a Telecom call). Record over USB from a computer
+  instead (see the Android tooling notes). For iOS lock-screen tests, see the
+  Lock to End Call lesson in `platform-ios.md`.
+
 ### Lesson: shared test phones need a booking log **[Rule]**
 
 - **Rule**: when several people or sessions share test phones, keep one booking

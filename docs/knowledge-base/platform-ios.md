@@ -45,6 +45,46 @@ Read the shared topics first; this file only adds what is different on iOS.
   queue whenever the active call clears and no CallKit call remains (check at
   0 s and again at 1.5 s).
 
+### Lesson: one call reported twice must keep its first record **[Open]**
+
+- **Symptom**: a call arrived about 10 s after the web page had reloaded (the app
+  had just come back to the foreground). The incoming banner showed, but
+  answering gave CallKit's "Call failed", the call was then handled as a decline,
+  and the caller saw "Recipient declined". Calling again a moment later worked.
+- **Root cause (from logs)**: the page and PushKit each reported the same call.
+  The native dedupe judged the existing record stale, removed it and reported
+  again, then joined the report already in flight. The banner stayed, but the
+  native call table no longer had the call, so the answer action found nothing.
+- **Rule**: dedupe must never drop the record of the first report while CallKit
+  still shows that call. A second report of the same call ID joins the existing
+  record.
+- **Verify** (once fixed): reload the page, then ring the phone within 10 s and
+  answer: the call connects.
+
+## App shell launch screen
+
+### Lesson: a fade that only runs on change misses a signal sent while hidden **[Confirmed]**
+
+- **Symptom**: after a call that had cold-launched the app (PushKit, answered on
+  the lock screen), the call screen slid away to the app icon on a plain screen
+  and stayed there. It looked like a crash and restart, but no crash report
+  existed, and the web page under it kept working (it received chat and answered
+  a second call).
+- **Root cause**: the shell keeps its launch splash out of the view tree while
+  the call screen is shown, so the splash does not cover the call. The page
+  finished loading during the call and the "remove splash" flag was set, but no
+  splash view was present to observe the change. After the call the splash was
+  inserted with the flag already true; `.onChange` does not fire for an initial
+  value, and later handoff attempts were blocked by the "already removing" guard.
+  Nothing could remove it short of killing the app.
+- **Rule**: a view that animates out on a flag must also check the flag in
+  `.onAppear`. When the call screen closes and the page has already rendered,
+  finish the splash handoff there as well. Keep the splash if the page has not
+  rendered yet.
+- **Verify**: kill the app, ring it, answer on the lock screen, wait 15 s or
+  more, hang up: the home page shows. Repeat with a banner answer, with the peer
+  hanging up first, and with the app already running.
+
 ## Lock to End Call and the speaker
 
 ### Lesson: the side button ends a CallKit call, speaker or not **[Confirmed]**
@@ -60,6 +100,18 @@ Read the shared topics first; this file only adds what is different on iOS.
   the native dialer must post its pre-signed cancel (it does, without the page and
   without unlocking). If the phone locked and kept ringing, the ring-window timer
   and pre-signed timeout must still fire.
+- **Connected calls too**: a connected call with audio on the receiver ended a few
+  seconds after the answer when the user pressed the side button. The log had
+  only the system end action (`intentional=no`) and no in-app hang-up entry, and
+  the app correctly sent the hang-up to the peer. This is the system rule, the same
+  as in the Phone app, not an app bug. Do not reject a system `CXEndCallAction`
+  (failing it leaves CallKit and the app out of step).
+- **Testing**: lock-screen tests on a connected call must turn on "Prevent Lock
+  to End Call" first. Do not rely on the speaker: in the dialing case above the
+  speaker was on and the call still ended. Headphones have not been tested.
+- **Logging to add**: the audio output at the moment a call ends, a separate
+  entry for the in-app hang-up button, and audio session interruptions, so the
+  next report shows who ended the call without inference.
 - **Verify**: dial, then press the side button: the peer stops ringing within
   about 1 s (`dialer cancel posted ok=yes`). To test ringing while locked, lock
   before the ringback starts, or turn on "Prevent Lock to End Call": the call keeps

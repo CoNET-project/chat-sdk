@@ -86,6 +86,32 @@ it rather than patching it with a new channel.
 - **Verify**: log `ring window ended` within 0.1 s of `createdAt + 60 s` (see the
   iOS timer lesson in `platform-ios.md`); the callee receives exactly one timeout.
 
+### Lesson: a ring timeout must stop when the call is answered **[Confirmed]**
+
+- **Symptom**: answered calls were cut at a fixed time after the dial: 70 s
+  inside the native shells, 60 s in a browser. The cut came from the page itself
+  (no input, no peer signal, no shell event before it), and the call was recorded
+  as `timed_out`, with a `voice_call_timeout_v1` sent to the peer. When the ring
+  window was shortened from 180 s to 60 s, a bug that had cut only calls longer
+  than about three minutes started cutting ordinary calls.
+- **Root cause**: the web app's ring-timeout effect depended only on the call
+  state. The caller's state stays "outgoing" after the answer, and a callee who
+  answers in the chat page reuses the caller's offer time, so the timer was never
+  cleared and fired on both sides at the same moment.
+- **Rule**:
+  - A ring timeout covers the ringing phase only. Clear it on answer, and check
+    again when it fires: if the page saw the answer, the call record says
+    answered, or the shell marked the call answered, do nothing.
+  - Apply the same check to every fallback timer that can end a call (invitation
+    expiry, a browser "cannot connect" timer).
+  - Do not use "a call screen is shown" as the answered signal; it is already
+    true while dialing, so unanswered calls would never time out.
+  - Keep the decision in a pure function with tests for caller and callee, in a
+    browser and inside a shell.
+- **Verify**: hold an answered call past 90 s in both directions (browser and
+  phone); it ends only when someone hangs up. An unanswered call still ends at
+  about 61 s with "Timed out".
+
 ### Lesson: a system-ended unanswered call is a timeout, not a reject **[Confirmed]**
 
 - **Symptom**: when nobody answered, the iOS callee's system ended the call at

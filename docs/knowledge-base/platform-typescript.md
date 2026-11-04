@@ -87,6 +87,24 @@ shared topics first; this file only adds what is different here.
   for the own private-key blob; no avatar URL requests during a call; no wallet
   in relay or mailbox logs.
 
+## Pages inside native shells
+
+### Lesson: release a pre-opened microphone on every exit path **[Open on the page side; Android shell gate pending device verification (Android 1.0.161)]**
+
+- **Symptom**: on Android, the WebView kept the system microphone after calls
+  (details in `platform-android.md`).
+- **Root cause**: the page pre-opened the microphone with `getUserMedia` while a
+  call rang and closed it only in its own answer and decline handlers. Once the
+  native shell took over answer, decline and hang-up, none of those handlers ran.
+- **Rule**: when the page opens a device for a call, it closes it on every way
+  the call can end, including the paths owned by the shell: the incoming offer
+  cleared or replaced, a native `callEnded` or decline event, the page hidden
+  with no call, and a timeout a little longer than the ring window. Do not
+  pre-open at all when the shell runs the call. When a code path moves from the
+  page to the shell, check every resource the page used to release on that path.
+- **Verify**: ring, then answer, decline or let the call time out through the
+  shell; afterwards no `MediaStreamTrack` from the pre-open is still `live`.
+
 ## Viewport and inputs (also used inside the native shells)
 
 ### Lesson: follow the visual viewport when the keyboard opens **[Confirmed for incoming messages; keyboard case pending]**
