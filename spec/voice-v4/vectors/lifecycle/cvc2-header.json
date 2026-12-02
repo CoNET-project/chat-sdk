@@ -26,7 +26,7 @@
     {
       "seq": 4294967295,
       "headerHex": "02000000ffffffff000001a2393368000000000700000001",
-      "expect": "terminal; no wraparound transmission"
+      "expect": "reject: sender must end before this seq"
     }
   ]
 }

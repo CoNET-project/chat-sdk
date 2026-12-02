@@ -1,0 +1,133 @@
+{
+  "source": "Astra §1, §4, §6; r2 contract §3 and §5",
+  "cases": [
+    {
+      "id": "first-ready-caller",
+      "listen": [
+        "cv",
+        "cV"
+      ],
+      "sendTo": [
+        "ev",
+        "eV"
+      ],
+      "waitForPeerReadyBeforeSend": false,
+      "probe": "eligible relays until explicit ok:true",
+      "expect": "callee SSE receives ready on ev/eV"
+    },
+    {
+      "id": "first-ready-callee",
+      "listen": [
+        "ev",
+        "eV"
+      ],
+      "sendTo": [
+        "cv",
+        "cV"
+      ],
+      "waitForPeerReadyBeforeSend": false,
+      "probe": "eligible relays until explicit ok:true",
+      "expect": "caller SSE receives ready on cv/cV"
+    },
+    {
+      "id": "migration",
+      "sameSid": true,
+      "steps": [
+        "old route fails",
+        "receiver relistens same sid on new relay",
+        "sender refreshes candidates and probes with new nonce",
+        "explicit ok:true replaces route"
+      ],
+      "expect": "no mailbox fallback"
+    },
+    {
+      "id": "cold-unlock",
+      "steps": [
+        "verify offer",
+        "system answer intent",
+        "host wait item and incomingCallBind",
+        "incomingCallUnlockRequest",
+        "PWA unlock",
+        "ack success",
+        "PWA resumes same intent",
+        "authorize",
+        "Prepare and signed accept",
+        "four ready",
+        "active"
+      ],
+      "event": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "remainingMs": 10000,
+        "phase": "awaiting_unlock"
+      },
+      "ack": {
+        "type": "ack",
+        "reqId": 7,
+        "ok": true,
+        "result": {
+          "unlocked": true,
+          "eoa": "0x1563915e194d8cfba1943570603f7606a3115508"
+        }
+      },
+      "expect": "single accept"
+    },
+    {
+      "id": "prepare-ack",
+      "ack": {
+        "type": "ack",
+        "reqId": 8,
+        "ok": true,
+        "result": {
+          "channel": {
+            "sid": "33333333333333333333333333333333",
+            "key": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+            "wk": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+            "temp": "0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9",
+            "tempPgpFpr": "1d119a3e277e21ea4dd2c603a6c80f466636e6ab",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAtGHS6o99to0wZ51p9sBfL4lSIpsSRa8d\ngH0ujmwyNiXND1Y0IGV2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEKbID0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeD266J724Tu+u24YVpgksA9l9nHR4VtL2hYaoseZpyYAUVCggODAQWAAIB\nAhkBApsDAh4BFiEEHRGaPid+IepN0sYDpsgPRmY25qsAAHgfAQC8Fx1pERyi\ngnrW6PDCBnsZZLbTP3QGaD6cR4hsNHg3IgEA1StYEyrABUQ7THeuHx0moSM9\ndTYveknyK0dJudFVggrOOARrEJIqEgorBgEEAZdVAQUBAQdALKNo1syUxL4W\nnP+SlWavAfMStfeXQje6ONx9/4Ao4QsDAQgHwr4EGBYKAHAFgmsQkioJEKbI\nD0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmfE\nGTwlgsRRXHcCrOaBupzixEN0wSb6im6AiWQDxLHr5wKbDBYhBB0Rmj4nfiHq\nTdLGA6bID0ZmNuarAABUXAEA1gS4FoWf96R+1EcmyZo+8EehEmwP1lzXP8HP\nfUPhBsYBAMLtp2VLC94reByOwYIIz7VE0qQZdhO10GqZjkp/6bIJ\n=74Mr\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+              "validUntil": 1796256900000,
+              "sig": "0xd78491cb961cc2ca597ed8b50e629f1f1f96ef7cbd83c78b264c2aa0c4af59463904c50d42175650ed802a8fc065a23a01e41bbbb68f1cef431d4bef419f0b531b"
+            }
+          }
+        }
+      },
+      "expect": "reqId maps to bound call; no callId in ACK"
+    },
+    {
+      "id": "forget-ack",
+      "ack": {
+        "type": "ack",
+        "reqId": 9,
+        "ok": true,
+        "result": {}
+      },
+      "expect": "idempotent"
+    },
+    {
+      "id": "unlock-failure",
+      "ack": {
+        "type": "ack",
+        "reqId": 7,
+        "ok": false,
+        "error": "needs_unlock"
+      },
+      "expect": "no signing or uplink"
+    },
+    {
+      "id": "late-ack",
+      "steps": [
+        "cancel or account switch",
+        "old unlock success ACK"
+      ],
+      "expect": "no resume; forget own sid"
+    },
+    {
+      "id": "setup-timeout",
+      "deadlineMs": 60000,
+      "expect": "local end; no active 25s timer"
+    }
+  ]
+}

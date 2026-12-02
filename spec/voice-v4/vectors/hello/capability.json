@@ -1,6 +1,16 @@
 {
-  "source": "§164–165, §174, §176, §178",
-  "releaseBase": [
+  "source": "Astra §3; iOS/Android call-v4-sdk BeamioConetChatProtocol source on 2026-12-02",
+  "sourceBaseline": {
+    "ios": {
+      "commit": "76e03b486aab5e7e66c4c28fa331170a24285c27",
+      "sha256": "fb8497d7b79cd7296f72b8f95eb6e404ea359ec1218a88762a7d44ea9cb470e2"
+    },
+    "android": {
+      "commit": "0d93a726c5fc4eb3d16a6e3a97af16fac55a58d1",
+      "sha256": "ced7d01481f946e60010b5d432357ed752c314219c3282c568ab0a9d08c58ea1"
+    }
+  },
+  "registry": [
     "identity.provision",
     "signing.local",
     "lifecycle.daemon",
@@ -17,134 +27,563 @@
     "layout.cache.v1",
     "identity.kpresent.v1",
     "identity.native-keys.v1",
-    "wallet.passcode.v1"
+    "wallet.passcode.v1",
+    "receipt.delivery.v1",
+    "identity.first.status.v1",
+    "voiceCallV4",
+    "identity.route-register.native.v1",
+    "wallet.credential.v1"
   ],
-  "v4Addition": "voiceCallV4",
+  "platforms": {
+    "ios": {
+      "release": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
+      "qa": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "identity.route-register.native.v1",
+        "wallet.credential.v1"
+      ],
+      "releaseCount": 20,
+      "qaCount": 22,
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      }
+    },
+    "android": {
+      "release": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
+      "qa": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "wallet.credential.v1"
+      ],
+      "releaseCount": 18,
+      "qaCount": 19,
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "184"
+      }
+    }
+  },
+  "samples": {
+    "iosRelease": {
+      "protocolVersion": 1,
+      "minProtocolVersion": 1,
+      "sdkVersion": "0.2.3",
+      "implementation": "ios",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      }
+    },
+    "iosQa": {
+      "protocolVersion": 1,
+      "minProtocolVersion": 1,
+      "sdkVersion": "0.2.3-qa.1",
+      "implementation": "ios",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "identity.route-register.native.v1",
+        "wallet.credential.v1"
+      ],
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      }
+    },
+    "androidRelease": {
+      "protocolVersion": 1,
+      "minProtocolVersion": 1,
+      "sdkVersion": "0.2.34",
+      "implementation": "android",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "184"
+      }
+    },
+    "androidQa": {
+      "protocolVersion": 1,
+      "minProtocolVersion": 1,
+      "sdkVersion": "0.2.34",
+      "implementation": "android",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "wallet.credential.v1"
+      ],
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "184"
+      }
+    }
+  },
   "cases": [
     {
-      "id": "ios-ok",
+      "id": "ios-release",
+      "platform": "ios",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
       "nativeApp": {
         "platform": "ios",
         "version": "1.5.8",
         "build": "105"
       },
-      "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "allow"
+      "expect": "allow only with proven V4 runtime"
     },
     {
-      "id": "android-ok",
+      "id": "ios-qa",
+      "platform": "ios",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "identity.route-register.native.v1",
+        "wallet.credential.v1"
+      ],
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      },
+      "expect": "allow only with proven V4 runtime"
+    },
+    {
+      "id": "android-release",
+      "platform": "android",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
       "nativeApp": {
         "platform": "android",
         "version": "1.0.165",
         "build": "184"
       },
-      "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "allow"
+      "expect": "allow only with proven V4 runtime"
     },
     {
-      "id": "missing-capability",
+      "id": "android-qa",
+      "platform": "android",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "wallet.credential.v1"
+      ],
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "184"
+      },
+      "expect": "allow only with proven V4 runtime"
+    },
+    {
+      "id": "missing-name",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1"
+      ],
       "nativeApp": {
         "platform": "ios",
         "version": "1.5.8",
         "build": "105"
       },
-      "capabilities": [],
+      "expect": "old_shell"
+    },
+    {
+      "id": "wrong-platform",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      },
+      "hostPlatform": "android",
       "expect": "old_shell"
     },
     {
       "id": "missing-native-app",
       "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "old_shell"
-    },
-    {
-      "id": "empty-version",
-      "nativeApp": {
-        "platform": "ios",
-        "version": "",
-        "build": "105"
-      },
-      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
         "voiceCallV4"
       ],
       "expect": "old_shell"
     },
     {
       "id": "bad-version",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
       "nativeApp": {
         "platform": "ios",
         "version": "v1.5.8",
         "build": "105"
       },
-      "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "old_shell"
-    },
-    {
-      "id": "too-many-version-parts",
-      "nativeApp": {
-        "platform": "ios",
-        "version": "1.5.8.1.2",
-        "build": "105"
-      },
-      "capabilities": [
-        "voiceCallV4"
-      ],
       "expect": "old_shell"
     },
     {
       "id": "bad-build",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4"
+      ],
       "nativeApp": {
         "platform": "android",
         "version": "1.0.165",
         "build": "10a"
       },
-      "capabilities": [
-        "voiceCallV4"
-      ],
       "expect": "old_shell"
     },
     {
-      "id": "bad-platform",
+      "id": "duplicate-name",
+      "capabilities": [
+        "identity.provision",
+        "signing.local",
+        "lifecycle.daemon",
+        "inbound.deferAck",
+        "inbound.generation.v1",
+        "history.v2",
+        "call.control",
+        "voice.delegated",
+        "presence.query",
+        "mailbox.command",
+        "send.mailboxWrap",
+        "history.local.v1",
+        "history.page.v1",
+        "layout.cache.v1",
+        "identity.kpresent.v1",
+        "identity.native-keys.v1",
+        "wallet.passcode.v1",
+        "receipt.delivery.v1",
+        "identity.first.status.v1",
+        "voiceCallV4",
+        "voiceCallV4"
+      ],
       "nativeApp": {
-        "platform": "web",
-        "version": "1.0.165",
-        "build": "184"
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
       },
-      "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "old_shell"
-    },
-    {
-      "id": "hello-timeout",
-      "fault": "no response in 10s",
-      "expect": "old_shell"
-    },
-    {
-      "id": "hello-malformed",
-      "fault": "malformed response",
-      "expect": "old_shell"
+      "expect": "reject"
     },
     {
       "id": "browser",
       "environment": "pure browser",
-      "expect": "browser; shell gate does not apply"
-    },
-    {
-      "id": "zip-version-substitution",
-      "nativeApp": null,
-      "zipVersion": "0.53.75",
-      "capabilities": [
-        "voiceCallV4"
-      ],
-      "expect": "old_shell"
+      "expect": "shell gate does not apply"
     }
   ]
 }

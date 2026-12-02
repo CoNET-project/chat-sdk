@@ -1,6 +1,6 @@
 # Beamio voice V4 冻结契约（五包共同基线）
 
-状态：**接口形状与行为冻结，尚未代表五包实现、跨端互验或发布通过**。本文件为 PWA、iOS SDK、Android SDK、iOS 壳、Android 壳的同一份契约。规范来源为 `PROTOCOL-incoming-call-unlock-overlay-proposal-addendum-29-draft-v214-2026-11-21.md`（以下以 `§` 指其累计条款）、`conet-chat-voice-protocol.mdc`（下称「语音规则」）、`beamio-conet-chat-protocol.mdc`（下称「聊天规则」），以及项目方 `DECISION-owner-v4-hangup-immediate-end-2026-12-02.md`（下称「挂断裁定」）。后条替代前条；本文件明确列出已知替代关系。所有线格式的类型校验在签名校验之前执行，任何验证失败均不产生振铃、接通、状态变更或可区分的上行回执。〔§40、§52、§61、§108.7、§137、§142、§148、§157〕
+状态：**r2 端侧接口重冻；本机 SI 原函数隔离互通已验，尚未代表五包实现、现网同件互验或发布通过**。本文件为 PWA、iOS SDK、Android SDK、iOS 壳、Android 壳的同一份契约。规范来源为 `PROTOCOL-incoming-call-unlock-overlay-proposal-addendum-29-draft-v214-2026-11-21.md`（以下以 `§` 指其累计条款）、`conet-chat-voice-protocol.mdc`（下称「语音规则」）、`beamio-conet-chat-protocol.mdc`（下称「聊天规则」），以及项目方 `DECISION-owner-v4-hangup-immediate-end-2026-12-02.md`（下称「挂断裁定」）。后条替代前条；本文件明确列出已知替代关系。所有线格式的类型校验在签名校验之前执行，任何验证失败均不产生振铃、接通、状态变更或可区分的上行回执。〔§40、§52、§61、§108.7、§137、§142、§148、§157〕
 
 ## 1. 线格式与闭集
 
@@ -33,7 +33,19 @@
 
 callback **先经聊天路由**到主叫，主叫核验后才以四份 pay 建立中继通道。四通道 `cv/cV/ev/eV` 独立于聊天邮箱；每个 `channel.sid` 各自向中继 `voice_listen`，中继按该 sid 的会话表转发。ready、视频开关、连接后控制和音视频只在临时通道上走 CVC2，经随机 entry 的 HTTP `/post {data}` 与 SSE，不进入聊天历史、离线邮箱或推送。外层 CVC2 chunk 仅暴露通道定位与密文，不能带 `from`、钱包签名、`callId`、媒体类型、序号或时间戳；逐帧随机 entry，排除双方 mailbox。禁止 WebSocket，包括失败、重试、重连路径。〔§103.2–103.5、§105.2、§106、§107、§109–111、§115、§131；语音规则 §0、§2–3；聊天规则「严禁」；项目节点安全守则〕
 
-CVC2 为二进制 literal `"CVC2" ‖ L ‖ HMAC16 ‖ AES block`；AES block=`nonce(12) ‖ ciphertext ‖ tag(16)`，AAD=`"CVC2" ‖ L`，写入 HMAC=`HMAC-SHA256(wk, AES block)[:16]`。内层明文头为 24 字节 `ver=2 | kind | role | flags | seq u32 BE | captureMs u64 BE | frameId u32 BE | fragIdx u16 BE | fragCnt u16 BE`；§126 的加密 blob **前 4 字节序号**要求与该 24 字节头现状有表述冲突，五包不得自行新增一个不互通的第二序号。共同验收以 CVC2 既有头中 `seq u32 BE` 为实际字段，§126 的「最前 4 字节」作为待项目方/中继核对的字节布局问题列入第 8 节。媒体每方向每通道首序号 0、每包 +1；重复丢弃，乱序但未见过者可接收，不请求缺号重传；达到 `2^32−1` 后不再发送新媒体并结束，不回绕。发送 blob ≤9000 字节、≤100 块/秒、≤600 KB/s。〔语音规则 §2.3；§115.4、§117.5、§126、§129.2〕
+CVC2 二进制 literal 为 `CVC2[4] | L[16] | MAC[16] | B`，`L=hexDecode(channel.sid)`，`MAC=HMAC-SHA256(wk,L‖B)[:16]`，`B=nonce[12] | ciphertext | tag[16]`。AES-256-GCM 的 AAD 为 `CVC2‖L`；同一 `channel.key` 下 nonce 不得重复。接收方先核 literal 长度、L、MAC，再解密和校验明文；所有失败静默丢弃。SI 只核 L/MAC 并原样转发 B。**替代 r1「HMAC 仅覆盖 B」**，依据原 SI `chunkMac` 与 Astra §1。
+
+明文为 `header[24] | payloadLen:u32 BE | payload | zeroPad`。固定头偏移：`0 ver=2; 1 kind; 2 role; 3 flags; 4 seq:u32 BE; 8 captureMs:u64 BE; 16 frameId:u32 BE; 20 fragIdx:u16 BE; 22 fragCnt:u16 BE`。kind 为 0 音频、1 视频、2 控制；role 为 0 主叫发送、1 被叫发送；首版 `flags=0,fragIdx=0,fragCnt=1`，未知值拒绝。payloadLen 只计有效 payload，解码后须满足 `28+payloadLen≤plaintext.length`，后续字节全为零，按长度取数据，不剥尾零。填充后 **B** 必须是 256 的倍数；最短 B 为 256，`B≤8960`，故 `payloadLen≤8904`，完整 literal `≤8996`。每通道 ≤100 块/秒、≤600000 B 字节/秒，不含 PGP/HTTP 开销。**替代 r1 无 payloadLen、9000 blob 上限及 §126「blob 最前 4 字节序号」**；只有头偏移 4 的一个媒体序号，不增加明文第二序号，依据 Astra §1、SI `handleVoiceChunk`。
+
+媒体/ready/控制均按**接收通道**的发送方向维护独立 `seq`，从 0 逐块 +1；首次 0，乱序未见过的号可在固定接收窗内接受，重复与窗外旧号丢弃，不重传；发送下一号将达到 `0xffffffff` 时结束本通，不发送该号、不回绕。控制正文 EIP-191 签名 `seq` 另按通道方向从 1 严格递增，不与头序号混用。**替代 r1「达到 2^32−1 后」及未区分两套序号的歧义**，依据 Astra §1、语音规则 §2.3、§79.3。
+
+主叫监听 `cv/cV`、发往 `ev/eV`；被叫监听 `ev/eV`、发往 `cv/cV`。音频只在 `cv/ev`、视频只在 `cV/eV`；ready 和必要控制可发往对端接收通道。挂断至少发往对端音频接收通道，可冗余发往对端视频接收通道，每通道各用自身头序号和控制签名序号；不能向自有监听通道发送以冒充通知对端。**替代 r1「自有通道逐条发送」**，依据 Astra §1、SI 按 L 定向转发。
+
+`kind=2` 的首条 ready 正文为 UTF-8 JSON 闭集 `{type:"voice_channel_ready_v3",callId,sessionId,from,at,seq,sig}`；连接后挂断同一闭集但 `type:"voice_end_v1"`。其中 `seq` 是 §2.6 独立控制签名序号、首条为 1，按 `CoNET voice_frame_v2` canonical 签名；`at` 按 §8 新鲜度窗口。接收方先核 CVC2 L/MAC/GCM、头 role/kind/序号，再核正文闭集、签名账户、call/session、方向及控制序号，任何失败不推进两套序号。正文签名绑定 call/session/from/at/seq，实际通道 L 与方向另由 MAC 和已验证会话材料绑定。**补足 r1 ready 仅写名称、无可执行正文形态的空白**，依据 §79.3、Astra §1 与 SI 不透明转发边界。
+
+中继监听适配沿用 SI 现行 `voice_listen v:3`：`{v:3,sessionId:channel.sid,wk:channel.wk,temp:channel.temp,timestamp:Unix秒,tempSig,pay}`。对选定中继的 route key ID，临时钱包经 SDK `TempSig` 签 `conet.voice.sse.listen.v3|sid|wk|RELAY_KEY_ID_UPPER|timestamp`；复用 accept 已验证 `*_pay` 的签名与数值，仅在**中继命令**的 `pay` 内补 `payer=accept.from`（被叫 EOA）。accept 的 pay 闭集仍无 payer。收到 SI `voice_ready` 的 `listen:3,v:2,sessionId` 并核对本通 sid 后才认本地监听已建立；SSE `{t:"c",d:base64(B)}` 的 d 只解为 B，再使用已绑定 sid/L 解密。**替代 r1 默认 V4 listen 与未说明 payer 的适配空白**，依据原 SI `verifyVoiceListenV3`、`handleVoiceChunk` 和 Astra §1。
+
+**首条 ready 与迁移**：双方各自先选一个非双方 mailbox 的合格中继，完成本端两条 v:3 listen；此选择不写进闭集 offer/accept。accept 走既有受保护聊天 callback 后，双方已持有四条已验证 sid/wk/pay，立即各自向**对端接收 sid**发送首条 CVC2 ready，不等待先收到对端 ready。发送方对当前经验证的合格中继集合逐个用随机非 mailbox entry 投递同一 ready literal，直到一个中继返回明确 `{ok:true}`；`target_voice_session_not_found` 仅表示该候选不中，超时/不可确认不算成功，不能据此宣告全局不存在。首个成功中继成为该对端 sid 的当前路由；一轮候选全部未找到时按 1/2/4/8 秒退避刷新候选并继续探测，直到 §5 建通期限，不把尚未监听的竞态直接判为最终失败。接收方须通过 SSE 收到并验证 ready，双方本端两监听就绪且对端相应 ready 齐备才进入 active。多中继重复由头 seq 去重。路由失败或接收方重连/迁移时刷新合格中继集合，对**同一 sid**重新探测、以明确接受的中继替换路由；接收方重开相同 sid 的 listen，旧会话须关闭或等失效，绝不复用已发送 nonce。集合为空或探测耗尽属于建通失败/连接故障，不降级聊天邮箱或长期 PGP。**补足 r1 删除 accept.relay 后首条 ready 无目的地的空白**；依据 Astra §1、§6 与原 SI 的目标 session 查找、HTTP `ok` 回执。
 
 ## 4. 临时密钥四入口（同一状态机）
 
@@ -52,30 +64,36 @@ CVC2 为二进制 literal `"CVC2" ‖ L ‖ HMAC16 ‖ AES block`；AES block=`n
 
 状态顺序为 `idle → verified_offer → ringing → authorized_answer → verified_accept → channel_ready → active → ended`；拒接、主叫取消、超时、账户切换、进程退出、验证失败都只能走 `ended` 或静默丢弃，不能假接通。被叫先核外层 envelope、offer 签名/身份、`expiresAt`、未来偏差、去重，再响应或振铃。`now ≤ expiresAt` 才有效，`createdAt > now+300s` 拒绝；振铃至多 `min(createdAt+60s, expiresAt)`。被叫按 `JSON.stringify([callId,sessionId])` 持久去重，至少保留 1200s；每恢复主叫最多 50 条、全局 1000 条有效记录，不淘汰未过期记录。〔§30、§32、§40–43、§61、§77、§108.7〕
 
-已设口令且 `uiUnlocked=false` 时，系统接听只触发 PWA 来电解锁，不签名、不发上行、不接通；`passcodeUnlock(callId)` 成功后在接听 fulfill 时先 `incomingCallBind`、再 `authorize`，获准后才 prepare 被叫通道和签 accept。无口令账户按既有判据直接 authorize。缺 offer 最多等待 10s，仍缺则本地结束，不能显示已接通。来电显示的主身份须由已验签账户精确查 BeamioTag。〔§104、§105.5、§112.5、§116、§133–134；语音规则 §7〕
+冷启动与运行中统一顺序：`验证 offer → 系统接听意图 → 宿主建立等待项并 incomingCallBind → PWA 解锁 → 成功 ACK → PWA 恢复本通接听意图 → authorize → Prepare/签 accept → 四通道 ready → active`。bind 只在接听意图后执行，是本地登记，振铃时不得 bind，亦不表示接通。宿主等待项按账户 EOA、callId/sessionId、请求代际绑定；缺已验 offer 最多等待 10s，仍缺本地结束。已设口令且 `uiUnlocked=false` 时，签名、上行、媒体均关闭；SDK 返回未知、读取失败或 `needs_unlock` 均不放行。无口令也须 bind 后 authorize。SDK 负责钥与账户验证，PWA 负责 UI 解锁及唯一发送意图。运行事件为 `incomingCallUnlockRequest{callId,eoa,remainingMs,phase}`，冷启动参数同字段；`remainingMs` 为非负毫秒、`phase` 为当前接听等待阶段。**替代 r1「解锁后才 bind」**，依据 Astra §4、两 SDK `passcodeUnlock(callId)` 的先登记检查及累计规格 §104。
+
+桥响应统一为 `{type:"ack",reqId,ok:true,result:{…}}`，失败为 `{type:"ack",reqId,ok:false,error:<code>}`。解锁成功 result 为 `{unlocked:true,eoa}`，Prepare 为 `{channel}`，Forget 为 `{}`；由 reqId 等待台账回查 call/account/generation，无需在 ACK 增 callId。取消、换账户、终态或超时后的成功 ACK 只清理本通钥，不能恢复通话。**替代 r1 四入口返回值与桥 ACK 混写的歧义**，依据 Astra §4、累计规格 §104。
+
+accept 之前的本地取消：主叫尚无被叫认证临时公钥时，只结束本端页面/系统呼叫与本端 sid，不发送不受保护的连接前 end；已核验对端临时公钥且仍未 active 时，可经受保护聊天路由发送一次 `voice_end_v1`。建通期限从主叫发 offer 或被叫获授权接听意图起计算，最迟 `min(offer.expiresAt,起点+60000ms)`；超时本地终态并清本端钥，迟到 accept/ready 不复活。此 60 秒是 r2 工程建通上限，发布前需实测，不套 active 的 25 秒双条件失联。**补足 r1 accept 前取消和建通超时空白**，依据 Astra §6、§4 与未认证临时公钥禁止降级规则。
 
 **项目方 2026-12-02 挂断裁定优先**：活跃通话收到经认证的连接后 `voice_end_v1` CVC2 控制帧，核对该通已签名建立材料绑定的账户 EOA、当前 `callId`/`sessionId`、通道方向、递增 `seq`、`at` 新鲜度和 EIP-191 `sig` 后，**立即**结束本端媒体、CallKit/Telecom 与页面状态，并忘记本端所有临时私钥；不等待媒体断流、SSE 重连或 25 秒。无效帧静默丢弃且不得抬高已接受 seq；重复有效挂断只清理一次，不回声上行。连接前聊天 `voice_end_v1` 只影响未接通的当前来电。发送意图由 PWA 产生，壳负责签名/传输，不可另起一份竞争上行。〔§70–71、§75、§79.2–79.5、§103.2⑨、§105.3⑨、§107.2⑨；挂断裁定**取代**后三处「本版不驱动对端结束」及 §80.2 同义表述〕
 
-**本契约的跨包实现决议**：本端对已建立的自有通道逐条发送同一挂断意图的独立签名控制帧（每通道各自 `seq`）；任一通道上合法到达即触发终态，其他通道迟到帧幂等忽略。不要求把同一个帧原样广播四路；签名、序号和方向始终绑定实际通道。本段补足 §103/§107 只说「经四条临时通道」而未定多路发送次数的空白。〔§79.3–79.5、§103.2⑨、§107.2⑨；本契约实现决议〕
+**r2 跨包决议**：本端向对端接收通道发送同一挂断意图的独立签名控制帧，音频通道必发，视频通道可冗余；任一合法到达即触发终态，其余迟到帧幂等忽略。各通道独立维护头序号和控制签名序号；签名绑定会话与发送账户，CVC2 MAC 另绑定实际通道 L，接收方向须与角色匹配。**替代 r1「自有通道」**；依据 Astra §1、§5 与 SI L 定向转发。
 
 挂断控制丢失时，链接策略在 8 秒无对端帧后用同一通 sid、随机新 entry、1/2/4/8 秒退避重连；**连续约 25 秒既无对端帧、本端上行亦无一次获中继接受**时，以 `connection_lost` 结束并清理。静音时每秒送短静音包。25 秒是失联兜底条件，**不是**状态控制帧 `at` 签名新鲜度窗口；单独一方向安静不能满足双条件。连接后控制不进入聊天邮箱。〔语音规则 §7；§103.3、§107.2；挂断裁定〕
 
 ## 6. 能力、版本和旧壳门禁
 
-Release hello 原有 17 名能力保持原顺序；**仅**完整 V4 收发和四入口测试同批通过后增加第 18 名 `voiceCallV4`。`voiceEphemeral` 不声明；QA 专用能力不进入 Release 向量。壳中的每次拨号和接听都须重新取得当前 hello，有效应答中同时有 `voiceCallV4` 和 `nativeApp:{platform:"ios"|"android",version,build}` 才放行。`version` 满足 `^\d+(\.\d+){1,3}$`，`build` 满足 `^\d+$`，platform 与宿主相符。SDK 在宿主进程运行时读取 iOS `Bundle.main` 的实际版本/构建号或 Android `PackageManager` 的 `versionName`/`longVersionCode`；壳不得改写 hello。PWA ZIP、SDK 版本、缓存值不能代替；hello 超时 10s、拒绝、畸形、缺能力或无有效原生版本一律按旧壳阻止拨打/接听并提示升级。纯浏览器独立，不受壳门禁限制。拒接/关闭来电及普通聊天可用。〔§157.2、§159、§164–165、§174、§176、§178；§166/§172 的三类判定及阈值已作废〕
+统一能力注册顺序见 `vectors/hello/capability.json`；各平台只声明真实实现的有序子序列，保留既有相对顺序，不虚报、不重复。iOS 当前 Release 为 19 项既有能力后追加 `voiceCallV4`；Android 当前 Release 为 17 项既有能力后追加，名单以两 SDK 当前源码及同件向量为准。QA 项只在本平台 Release 列表之后追加，不进 Release 样本。`voiceEphemeral` 不声明；V4 线格式、四入口与运行主链需同件证明，单有 hello 声明不足放行。PWA 按能力名称包含关系及真实 `nativeApp` 判定，不按数组长度或下标判定。**替代 r1「统一 17 项／第 18 项」**，依据 Astra §3 与两 SDK `BeamioConetChatProtocol`。壳中的每次拨号和接听都须重新取得当前 hello，有效应答中同时有 `voiceCallV4` 和 `nativeApp:{platform:"ios"|"android",version,build}` 才放行。`version` 满足 `^\d+(\.\d+){1,3}$`，`build` 满足 `^\d+$`，platform 与宿主相符。SDK 在宿主进程运行时读取 iOS `Bundle.main` 的实际版本/构建号或 Android `PackageManager` 的 `versionName`/`longVersionCode`；壳不得改写 hello。PWA ZIP、SDK 版本、缓存值不能代替；hello 超时 10s、拒绝、畸形、缺能力或无有效原生版本一律按旧壳阻止拨打/接听并提示升级。纯浏览器独立，不受壳门禁限制。拒接/关闭来电及普通聊天可用。〔§157.2、§159、§164–165、§174、§176、§178；§166/§172 的三类判定及阈值已作废〕
 
 ## 7. 向量、同步和验收
 
 权威目录为本仓库 `spec/voice-v4/`；`node spec/voice-v4/generate.mjs --check` 验证固定测试 PGP 夹具可解密、四份指纹不同、EIP-191 恢复地址与生成内容完全一致，并逐字节比对全部 JSON 与 `SHA256SUMS`。无参数运行可重新生成相同字节。夹具中的私钥是公开、一次性、**仅测试用**密钥，不得用于真实账户、生产签名或网络投递。向量覆盖 wire、crypto、ephemeral、hello、lifecycle 的正反例，负例给出相对正例的单点变异与期望。跨语言实现必须执行变异，不能仅对照期望文字。〔Astra 方案 §2；§94.4、§96.4、§108.9、§119.3、§148.4、§176.4〕
 
-五包只读副本路径（均相对于 `/Users/peter/Downloads/BeamioContract/src/`，目录可由各包写入席创建）：PWA `.worktrees/beamio-UI/rel-0.53.75-queue-read/spec/voice-v4/`；iOS SDK `.worktrees/chat-sdk-ios/fi-0115-single/Tests/ConetChatSDKTests/Resources/voice-v4/`；Android SDK `.worktrees/chat-sdk-android/fi-0234-single/chat/src/test/resources/voice-v4/`；iOS 壳 `.worktrees/Beamio-iOS/ios-host-ui-owned-20261201/CashTrees_iOSTests/Fixtures/voice-v4/`；Android 壳 `.worktrees/Android/host-remove-interception-20261201/app/src/test/resources/voice-v4/`。这些副本尚未分发；各包写入席若换工作树须登记实际路径。每份保留 `SHA256SUMS` 与生成脚本；从副本根执行 `shasum -a 256 -c SHA256SUMS`，再与权威目录 `SHA256SUMS` 自身哈希比对。只由接口席改权威向量，其他席不得单独修改副本。〔Astra 方案 §2；本契约分发约定〕
+五包既有 r1 只读副本实际路径（均相对于 `/Users/peter/Downloads/BeamioContract/src/`）：PWA `.worktrees/beamio-UI/call-v4-pwa/spec/voice-v4/`；iOS SDK `.worktrees/chat-sdk-ios/call-v4-sdk/Tests/ConetChatSDKTests/Resources/voice-v4/`；Android SDK `.worktrees/chat-sdk-android/call-v4-sdk/chat/src/test/resources/voice-v4/`；iOS 壳 `.worktrees/Beamio-iOS/call-v4-host/CashTrees_iOSTests/Fixtures/voice-v4/`；Android 壳 `.worktrees/Android/call-v4-host/app/src/test/resources/voice-v4/`。本席不改五包仓库；各包写入席须按实际工作树整体替换为 r2 `spec/voice-v4/`，执行 `node generate.mjs --check`、`shasum -a 256 -c SHA256SUMS` 并核权威清单 SHA256，交付同件源码/制品哈希与 r1 至 r2 验收。不可只替换单一 JSON。**替代 r1 旧工作树路径及「副本尚未分发」记述**；依据五包当前本地候选路径与 Astra §6。
 
 验收必须分别证明：真实临时 PGP 签解密、四通道唯一性、签名/类型/有效零值与故障分流；重复 prepare、forget 后调用、超时迟到清理；旧壳与纯浏览器；CVC2 媒体乱序/去重、认证挂断当即结束、控制丢失 25 秒兜底；SSE 重建与冷启动无钥恢复；PWA↔PWA 及 iOS/Android/PWA 六个跨平台方向的双向音视频、静音、路由、拒接、挂断和系统界面。各端报告实际源码/制品 SHA、SDK 锁、安装版本、冷启动结果。上线仍遵守 PWA 先于双壳 QA 的门槛，不因契约冻结视为发布授权。〔Astra 方案 §4；语音规则 §2、§7；Beamio 发布顺序规则〕
 
-## 8. 尚待收口参数与替代关系
+## 8. r2 参数、替代关系和待验边界
 
-1. **`at` 新鲜度窗口**：§79.3、§79.6 明确待 `T_sys` 实测，现无经批准的过去/未来容差数值。本契约冻结「必须验证、窗口外静默拒绝」及 canonical；边界数值须在五包跨端互验前由项目方或其指定协议负责人依据时钟/推送实测写定，届时新增边界向量与新 SHA。**不可拿 25 秒失联时长或 300 秒 offer 未来偏差代替。**
-2. **CVC2 媒体序号的字节位置**：语音规则 §2.3 的 24 字节明文头在偏移 4–7 含 seq，而规格 §126 又写加密 blob 最前 4 字节。当前向量冻结序号行为，未产出可能与现行制品冲突的假二进制布局。PWA 与两壳须对同一实际 CVC2 制品逐字节核对，若需新增前置 4 字节，必须另出一致的二进制向量并重冻。
-3. **生产状态与发布窗口**：§148 的硬切换、§157 的旧线静默拒绝是 V4 目标行为；本契约、本地测试及提交不证明当前生产已切换，也不授予发布或 SI 部署。〔§89.3、§148、§157；项目规则〕
+连接后签名控制的 `at` 毫秒窗口为 **`now−60000 ≤ at ≤ now+5000`，两侧含边界**；比较前验证 JSON 安全整数。过旧、未来越界、重连旧帧、重复帧及无效高 seq 均静默丢弃且不推进控制 seq。25 秒只用于 active 双条件失联。**替代 r1 `T_sys` 未定及五包 30/5、120/30 暂值**；依据 Astra §2、§79.3。此为统一工程参数，尚无 `T_sys` 实测；发布前须测同件时钟偏差、锁屏恢复和 SSE 延迟，不满足时只能由接口席统一重冻。
 
-替代摘要：§96.1 取代 §84.3 的 `voice_call_auth_v1`；§103/§105/§107 修订 §98 的 callback 与 ready 路由；§108 定外层 canonical；§128–130 定 auth 闭集及 key/wk base64（取代 §125 的 hex）；§144 修正 §131 的三种虚构 type；§148/§157 取代 §127、§145 的 v3 并存及可选 proto；§164 作废 `voiceEphemeral`/19 名 hello 清单；§174 作废 §166、§172 的三分类和内嵌版本阈值；§176/§178 增加实际安装版本且取代 §177 初始化传值；**挂断裁定取代 §103.2⑨、§105.3⑨、§107.2⑨ 的「不驱动对端结束」**。其他条款只有在与这些新条冲突的范围内让位。〔各所列条款与挂断裁定〕
+r2 采用端侧适配现行 SI、原样转发 B；SI 不解析媒体头。`verifyVoiceListenV3`、`handleVoiceChunk` 的本机源码隔离验证见附录 A，不代表现网节点提交或制品基线。媒体头固定偏移 4 的 seq，§126「blob 最前 4 字节」不得产生第二序号。首条 ready 的路由探测和迁移见 §3；五包不得自行向 accept 增 relay 字段。挂断以项目方 2026-12-02 裁定取代 §103/105/107 不驱动对端结束的旧语句，并按 §3/§5 发往对端接收通道。生产状态、发布授权及跨端结果以当次证据为准。
+
+## 附录 A：本机 SI 原实现隔离互通
+
+本次直接加载 `CoNET-SI` 当前本机源码构建出的 `dist/util/voiceForward.js` 所对应的原 `verifyVoiceListenV3`、`handleVoiceListen`、`handleVoiceChunk`，未改 SI 源码、未连接现网、未部署。隔离脚本和原始脱敏结果见 `si-interop.cjs` 及 `vectors/relay/si-interop-result.json`。测试使用公开一次性账户/通道、内存 Socket，并仅以隔离替身承接日志、HTTP 回包和 liveness helper；业务验证、会话登记、MAC、限流与 SSE 写入均执行 SI 原函数。检查四通道 listen 的 TempSig/pay、POST 完整 literal、SSE `d=base64(B)` 逐字节等于原 B，另拒绝旧 MAC 与错 sid。只说明该本机源码与 r2 字节布局可互通；现网提交、网络 HTTP 封装和跨端主链仍待验。

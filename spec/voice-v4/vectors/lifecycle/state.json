@@ -23,11 +23,15 @@
     {
       "id": "answer-locked",
       "steps": [
+        "verify offer",
         "answer tapped while uiUnlocked=false",
-        "request PWA unlock",
-        "bind on fulfill",
+        "host wait item + incomingCallBind",
+        "PWA unlock",
+        "success ACK",
+        "resume answer intent",
         "authorize",
-        "accept only after allow"
+        "Prepare and sign accept",
+        "four ready"
       ],
       "expect": "no premature uplink"
     },
@@ -38,7 +42,9 @@
         "callee signs accept and pay",
         "send callback via chat route",
         "caller verifies",
-        "then register four relay channels"
+        "each side listens on own two channels",
+        "each side proactively probes peer receive sid and sends first ready",
+        "four ready verified"
       ],
       "expect": "connected after channel readiness"
     },
@@ -65,8 +71,9 @@
       "id": "multi-channel-duplicate-end",
       "steps": [
         "active",
-        "receive valid end on cv",
-        "receive same intent with valid per-channel seq on cV"
+        "caller sends to ev and optionally eV",
+        "callee receives valid end on ev",
+        "receive same intent on eV"
       ],
       "expect": "end and cleanup exactly once"
     },
@@ -108,6 +115,26 @@
       "expect": "no live RINGING"
     },
     {
+      "id": "cancel-before-accept",
+      "steps": [
+        "offer sent",
+        "callee temp PGP unavailable",
+        "caller cancels locally",
+        "forget own sid"
+      ],
+      "expect": "no unprotected end sent"
+    },
+    {
+      "id": "setup-timeout",
+      "steps": [
+        "offer sent",
+        "60s elapsed before accept or ready",
+        "end locally",
+        "late accept arrives"
+      ],
+      "expect": "no resurrection; active 25s rule not used"
+    },
+    {
       "id": "process-restart",
       "steps": [
         "active",
@@ -135,7 +162,7 @@
     },
     {
       "seq": 4294967295,
-      "expect": "end before any wraparound send"
+      "expect": "sender ends before this seq; no wraparound"
     }
   ],
   "controlSeq": [

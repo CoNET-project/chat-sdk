@@ -1,0 +1,59 @@
+{
+  "source": "original CoNET-SI/src/util/voiceForward.ts transpiled in memory",
+  "sourceSha256": "0c3c60235273afdf333457803afe13d6027fef86b0540fdf2db9be60fd2fa404",
+  "isolation": "vm with memory Socket, no network and no SI file mutation",
+  "cases": [
+    {
+      "role": "cv",
+      "listen": "ok",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 256
+    },
+    {
+      "role": "cV",
+      "listen": "ok",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 256
+    },
+    {
+      "role": "ev",
+      "listen": "ok",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 256
+    },
+    {
+      "role": "eV",
+      "listen": "ok",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 256
+    },
+    {
+      "role": "ev",
+      "vector": "bucket-256",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 256
+    },
+    {
+      "role": "ev",
+      "vector": "bucket-512",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 512
+    },
+    {
+      "role": "ev",
+      "vector": "maximum-8960",
+      "post": "ok",
+      "sseBlobExact": true,
+      "blobBytes": 8960
+    }
+  ],
+  "oldMac": "voice_chunk_auth",
+  "wrongSid": "target_voice_session_not_found",
+  "scope": "original verifyVoiceListenV3, handleVoiceListen, isVoiceChunk, handleVoiceChunk; transport HTTP/PGP and live deployed binary not tested"
+}

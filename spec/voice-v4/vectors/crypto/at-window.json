@@ -1,0 +1,95 @@
+{
+  "source": "Astra §2; r2 now-60000 <= at <= now+5000 inclusive",
+  "cases": [
+    {
+      "id": "past-inside-1ms",
+      "at": 1796256002000,
+      "now": 1796256061999,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "accept"
+    },
+    {
+      "id": "past-boundary",
+      "at": 1796256002000,
+      "now": 1796256062000,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "accept"
+    },
+    {
+      "id": "past-outside-1ms",
+      "at": 1796256002000,
+      "now": 1796256062001,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "discard"
+    },
+    {
+      "id": "future-inside-1ms",
+      "at": 1796256002000,
+      "now": 1796255997001,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "accept"
+    },
+    {
+      "id": "future-boundary",
+      "at": 1796256002000,
+      "now": 1796255997000,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "accept"
+    },
+    {
+      "id": "future-outside-1ms",
+      "at": 1796256002000,
+      "now": 1796255996999,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "discard"
+    },
+    {
+      "id": "reconnect-old-frame",
+      "at": 1796256002000,
+      "now": 1796256062001,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "expect": "discard"
+    },
+    {
+      "id": "duplicate",
+      "at": 1796256002000,
+      "now": 1796256002001,
+      "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1",
+      "sig": "0x42835cdd1391947f0b8725a4b5baab1a17840a0f6db67ea871266115109eb360543f5634c3a7adb7143f232a963f7d30c689b844853cb274eada327f059bae591b",
+      "deliveries": 2,
+      "expect": "first accept, second discard"
+    },
+    {
+      "id": "invalid-high-seq",
+      "at": 1796256002000,
+      "now": 1796256002001,
+      "high": {
+        "seq": 999999,
+        "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:999999",
+        "sig": "0x89f824a713c0004699b991185d1383ea818b36f94f2cc9c2b86d970f922378f3115fd515b852985bda9d705034fba62fa53a51ffbddffb0379533298325637c71c",
+        "recovered": "0x1563915e194d8cfba1943570603f7606a3115508"
+      },
+      "next": {
+        "seq": 2,
+        "canonical": "CoNET voice_frame_v2\ntype:voice_end_v1\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:2",
+        "sig": "0xb3090d1a9d69f5c72372904cee2788dddc7f232bd62685b715acbbef4e73a05b39076769a3db1e0842b805233f78a28621ce4012eeb335981f47a14b469ab5b91c",
+        "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a"
+      },
+      "expect": "discard high, accept valid seq 2"
+    }
+  ]
+}

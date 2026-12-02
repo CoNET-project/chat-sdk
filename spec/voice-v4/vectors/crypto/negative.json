@@ -72,9 +72,53 @@
       "expect": "discard high seq; valid seq=2 remains acceptable"
     },
     {
-      "id": "frame-at-outside-window",
-      "mutation": "at outside approved T_sys window",
-      "expect": "discard; boundary TBD"
+      "id": "at-past-inside-1ms",
+      "now": 1796256061999,
+      "at": 1796256002000,
+      "expect": "accept"
+    },
+    {
+      "id": "at-past-boundary",
+      "now": 1796256062000,
+      "at": 1796256002000,
+      "expect": "accept"
+    },
+    {
+      "id": "at-past-minus-1ms",
+      "now": 1796256062001,
+      "at": 1796256002000,
+      "expect": "discard"
+    },
+    {
+      "id": "at-future-inside-1ms",
+      "now": 1796255997001,
+      "at": 1796256002000,
+      "expect": "accept"
+    },
+    {
+      "id": "at-future-boundary",
+      "now": 1796255997000,
+      "at": 1796256002000,
+      "expect": "accept"
+    },
+    {
+      "id": "at-future-plus-1ms",
+      "now": 1796255996999,
+      "at": 1796256002000,
+      "expect": "discard"
+    },
+    {
+      "id": "reconnect-old-frame",
+      "now": 1796256062001,
+      "at": 1796256002000,
+      "expect": "discard"
+    },
+    {
+      "id": "invalid-high-seq-does-not-advance",
+      "seq": 999999,
+      "signature": "invalid",
+      "nextValidSeq": 2,
+      "expect": "discard high; accept valid 2"
     }
   ]
 }
