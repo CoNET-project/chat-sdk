@@ -1,6 +1,6 @@
 # Beamio voice V4 冻结契约（五包共同基线）
 
-状态：**r2 端侧接口重冻；本机 SI 原函数隔离互通已验，尚未代表五包实现、现网同件互验或发布通过**。本文件为 PWA、iOS SDK、Android SDK、iOS 壳、Android 壳的同一份契约。规范来源为 `PROTOCOL-incoming-call-unlock-overlay-proposal-addendum-29-draft-v214-2026-11-21.md`（以下以 `§` 指其累计条款）、`conet-chat-voice-protocol.mdc`（下称「语音规则」）、`beamio-conet-chat-protocol.mdc`（下称「聊天规则」），以及项目方 `DECISION-owner-v4-hangup-immediate-end-2026-12-02.md`（下称「挂断裁定」）。后条替代前条；本文件明确列出已知替代关系。所有线格式的类型校验在签名校验之前执行，任何验证失败均不产生振铃、接通、状态变更或可区分的上行回执。〔§40、§52、§61、§108.7、§137、§142、§148、§157〕
+状态：**r3 两项接口勘误（冷启动解锁 phase、媒体接收窗）；本机 SI 原函数隔离互通已验，尚未代表五包实现、现网同件互验或发布通过**。本文件为 PWA、iOS SDK、Android SDK、iOS 壳、Android 壳的同一份契约。规范来源为 `PROTOCOL-incoming-call-unlock-overlay-proposal-addendum-29-draft-v214-2026-11-21.md`（以下以 `§` 指其累计条款）、`conet-chat-voice-protocol.mdc`（下称「语音规则」）、`beamio-conet-chat-protocol.mdc`（下称「聊天规则」），以及项目方 `DECISION-owner-v4-hangup-immediate-end-2026-12-02.md`（下称「挂断裁定」）。后条替代前条；本文件明确列出已知替代关系。所有线格式的类型校验在签名校验之前执行，任何验证失败均不产生振铃、接通、状态变更或可区分的上行回执。〔§40、§52、§61、§108.7、§137、§142、§148、§157〕
 
 ## 1. 线格式与闭集
 
@@ -37,7 +37,7 @@ CVC2 二进制 literal 为 `CVC2[4] | L[16] | MAC[16] | B`，`L=hexDecode(channe
 
 明文为 `header[24] | payloadLen:u32 BE | payload | zeroPad`。固定头偏移：`0 ver=2; 1 kind; 2 role; 3 flags; 4 seq:u32 BE; 8 captureMs:u64 BE; 16 frameId:u32 BE; 20 fragIdx:u16 BE; 22 fragCnt:u16 BE`。kind 为 0 音频、1 视频、2 控制；role 为 0 主叫发送、1 被叫发送；首版 `flags=0,fragIdx=0,fragCnt=1`，未知值拒绝。payloadLen 只计有效 payload，解码后须满足 `28+payloadLen≤plaintext.length`，后续字节全为零，按长度取数据，不剥尾零。填充后 **B** 必须是 256 的倍数；最短 B 为 256，`B≤8960`，故 `payloadLen≤8904`，完整 literal `≤8996`。每通道 ≤100 块/秒、≤600000 B 字节/秒，不含 PGP/HTTP 开销。**替代 r1 无 payloadLen、9000 blob 上限及 §126「blob 最前 4 字节序号」**；只有头偏移 4 的一个媒体序号，不增加明文第二序号，依据 Astra §1、SI `handleVoiceChunk`。
 
-媒体/ready/控制均按**接收通道**的发送方向维护独立 `seq`，从 0 逐块 +1；首次 0，乱序未见过的号可在固定接收窗内接受，重复与窗外旧号丢弃，不重传；发送下一号将达到 `0xffffffff` 时结束本通，不发送该号、不回绕。控制正文 EIP-191 签名 `seq` 另按通道方向从 1 严格递增，不与头序号混用。**替代 r1「达到 2^32−1 后」及未区分两套序号的歧义**，依据 Astra §1、语音规则 §2.3、§79.3。
+媒体/ready/控制均按**接收通道**的发送方向维护独立 `seq`，从 0 逐块 +1；首次 0。接收方按该通道方向最高已接受头序号 `H` 维护 **64 个序号位置**的固定窗：未见过且 `H−63 ≤ seq ≤ H` 的旧号可接受；`seq > H` 可接受并推进 `H`、淘汰低于新 `H−63` 的记录；重复号及 `seq < H−63` 均丢弃，不重传。首个已认证帧建立 `H`；任何认证、头或控制正文校验失败均不推进窗口。不得用 32 位环形差值比较；`0xffffffff` 一律拒绝，旧 `0` 在接近上限时仍是窗外旧号。发送下一号将达到 `0xffffffff` 时结束本通，不发送该号、不回绕。控制正文 EIP-191 签名 `seq` 另按通道方向从 1 严格递增，不与头序号混用。64 位置窗口在每通道上限 100 块/秒时可容纳最高号之后最多 63 块、约 0.63 秒的满速乱序；PWA 临时 1024 位置窗口会保留约 10.23 秒的旧号接收面，扩大重放容忍且与 I 包 64 位实现不互通。**r3 固定宽度与含边界规则；替代 r1「达到 2^32−1 后」及未区分两套序号的歧义**，依据 Astra §1、语音规则 §2.3、§79.3。
 
 主叫监听 `cv/cV`、发往 `ev/eV`；被叫监听 `ev/eV`、发往 `cv/cV`。音频只在 `cv/ev`、视频只在 `cV/eV`；ready 和必要控制可发往对端接收通道。挂断至少发往对端音频接收通道，可冗余发往对端视频接收通道，每通道各用自身头序号和控制签名序号；不能向自有监听通道发送以冒充通知对端。**替代 r1「自有通道逐条发送」**，依据 Astra §1、SI 按 L 定向转发。
 
@@ -64,7 +64,7 @@ CVC2 二进制 literal 为 `CVC2[4] | L[16] | MAC[16] | B`，`L=hexDecode(channe
 
 状态顺序为 `idle → verified_offer → ringing → authorized_answer → verified_accept → channel_ready → active → ended`；拒接、主叫取消、超时、账户切换、进程退出、验证失败都只能走 `ended` 或静默丢弃，不能假接通。被叫先核外层 envelope、offer 签名/身份、`expiresAt`、未来偏差、去重，再响应或振铃。`now ≤ expiresAt` 才有效，`createdAt > now+300s` 拒绝；振铃至多 `min(createdAt+60s, expiresAt)`。被叫按 `JSON.stringify([callId,sessionId])` 持久去重，至少保留 1200s；每恢复主叫最多 50 条、全局 1000 条有效记录，不淘汰未过期记录。〔§30、§32、§40–43、§61、§77、§108.7〕
 
-冷启动与运行中统一顺序：`验证 offer → 系统接听意图 → 宿主建立等待项并 incomingCallBind → PWA 解锁 → 成功 ACK → PWA 恢复本通接听意图 → authorize → Prepare/签 accept → 四通道 ready → active`。bind 只在接听意图后执行，是本地登记，振铃时不得 bind，亦不表示接通。宿主等待项按账户 EOA、callId/sessionId、请求代际绑定；缺已验 offer 最多等待 10s，仍缺本地结束。已设口令且 `uiUnlocked=false` 时，签名、上行、媒体均关闭；SDK 返回未知、读取失败或 `needs_unlock` 均不放行。无口令也须 bind 后 authorize。SDK 负责钥与账户验证，PWA 负责 UI 解锁及唯一发送意图。运行事件为 `incomingCallUnlockRequest{callId,eoa,remainingMs,phase}`，冷启动参数同字段；`remainingMs` 为非负毫秒、`phase` 为当前接听等待阶段。**替代 r1「解锁后才 bind」**，依据 Astra §4、两 SDK `passcodeUnlock(callId)` 的先登记检查及累计规格 §104。
+冷启动与运行中统一顺序：`验证 offer → 系统接听意图 → 宿主建立等待项并 incomingCallBind → PWA 解锁 → 成功 ACK → PWA 恢复本通接听意图 → authorize → Prepare/签 accept → 四通道 ready → active`。bind 只在接听意图后执行，是本地登记，振铃时不得 bind，亦不表示接通。宿主等待项按账户 EOA、callId/sessionId、请求代际绑定；缺已验 offer 最多等待 10s，仍缺本地结束。已设口令且 `uiUnlocked=false` 时，签名、上行、媒体均关闭；SDK 返回未知、读取失败或 `needs_unlock` 均不放行。无口令也须 bind 后 authorize。SDK 负责钥与账户验证，PWA 负责 UI 解锁及唯一发送意图。运行事件为 `incomingCallUnlockRequest{callId,eoa,remainingMs,phase}`，冷启动参数同字段。对外 `phase` 闭集**保留现有 PWA 的 `"load"|"input"`**：`load` 表示本次请求的解锁输入尚未由宿主记录展示，`input` 表示同一请求的输入已记录展示；宿主内部 `awaiting_unlock` 仅表示等待总状态，**不得**作为事件或冷启动参数发给 PWA，也不得无证据映射为 `input`。`load` 时仅在同账户、同 callId/sessionId、同请求代际且输入控件实际可操作后，PWA 发送一次 `incomingCallUnlockShown{callId}`；`input` 不重复发送。Shown 只确认展示，不代表解锁成功或 authorize。`remainingMs` 为毫秒安全整数；大于 0 才继续等待，等于 0 即到期且不发送 Shown、不延长等待；缺失、负数、非整数或未知 phase 拒绝。成功解锁 ACK 仍须匹配等待项，待 PWA 恢复同通接听意图后才 authorize。**r3 收口 phase 闭集与 Shown；替代 r1「解锁后才 bind」**，依据 Astra §4、两 SDK `passcodeUnlock(callId)` 的先登记检查及累计规格 §104。
 
 桥响应统一为 `{type:"ack",reqId,ok:true,result:{…}}`，失败为 `{type:"ack",reqId,ok:false,error:<code>}`。解锁成功 result 为 `{unlocked:true,eoa}`，Prepare 为 `{channel}`，Forget 为 `{}`；由 reqId 等待台账回查 call/account/generation，无需在 ACK 增 callId。取消、换账户、终态或超时后的成功 ACK 只清理本通钥，不能恢复通话。**替代 r1 四入口返回值与桥 ACK 混写的歧义**，依据 Astra §4、累计规格 §104。
 

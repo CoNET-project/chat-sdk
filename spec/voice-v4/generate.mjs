@@ -110,11 +110,15 @@ if (new Set(helloRegistry).size!==helloRegistry.length || iosRelease.length!==20
 const output={
  'lifecycle/cvc2-bytes.json':makeMediaVectors(channels,createdAt),
  'crypto/at-window.json':{source:'Astra §2; r2 now-60000 <= at <= now+5000 inclusive',cases:[...signedAtCases,{id:'duplicate',at:createdAt+2000,now:createdAt+2001,canonical:frameText,sig:frameSig,deliveries:2,expect:'first accept, second discard'},{id:'invalid-high-seq',at:createdAt+2000,now:createdAt+2001,high:{seq:999999,canonical:highText,sig:badHighSig,recovered:verifyMessage(highText,badHighSig).toLowerCase()},next:{seq:2,canonical:nextText,sig:nextSig,recovered:verifyMessage(nextText,nextSig).toLowerCase()},expect:'discard high, accept valid seq 2'}]},
- 'lifecycle/route-unlock.json':{source:'Astra §1, §4, §6; r2 contract §3 and §5',cases:[
+ 'lifecycle/route-unlock.json':{source:'Astra §1, §4, §6; r3 contract §3 and §5',unlockPhase:['load','input'],cases:[
   {id:'first-ready-caller',listen:['cv','cV'],sendTo:['ev','eV'],waitForPeerReadyBeforeSend:false,probe:'eligible relays until explicit ok:true',expect:'callee SSE receives ready on ev/eV'},
   {id:'first-ready-callee',listen:['ev','eV'],sendTo:['cv','cV'],waitForPeerReadyBeforeSend:false,probe:'eligible relays until explicit ok:true',expect:'caller SSE receives ready on cv/cV'},
   {id:'migration',sameSid:true,steps:['old route fails','receiver relistens same sid on new relay','sender refreshes candidates and probes with new nonce','explicit ok:true replaces route'],expect:'no mailbox fallback'},
-  {id:'cold-unlock',steps:['verify offer','system answer intent','host wait item and incomingCallBind','incomingCallUnlockRequest','PWA unlock','ack success','PWA resumes same intent','authorize','Prepare and signed accept','four ready','active'],event:{callId,eoa:low(callee),remainingMs:10000,phase:'awaiting_unlock'},ack:{type:'ack',reqId:7,ok:true,result:{unlocked:true,eoa:low(callee)}},expect:'single accept'},
+  {id:'cold-unlock',steps:['verify offer','system answer intent','host wait item and incomingCallBind','incomingCallUnlockRequest','same bound account/call/session/generation input becomes operable','send incomingCallUnlockShown once','PWA unlock','matching ack success','PWA resumes same intent','authorize','Prepare and signed accept','four ready','active'],event:{callId,eoa:low(callee),remainingMs:10000,phase:'load'},shown:{type:'incomingCallUnlockShown',callId},ack:{type:'ack',reqId:7,ok:true,result:{unlocked:true,eoa:low(callee)}},expect:'single shown and single accept; shown alone does not authorize'},
+  {id:'input-already-shown',event:{callId,eoa:low(callee),remainingMs:10000,phase:'input'},expect:'no second incomingCallUnlockShown; wait for matching unlock ACK and resumed intent'},
+  {id:'load-not-operable',event:{callId,eoa:low(callee),remainingMs:10000,phase:'load'},fault:'input control not operable or bound request changed',expect:'no incomingCallUnlockShown; no authorize'},
+  {id:'invalid-awaiting-unlock',event:{callId,eoa:low(callee),remainingMs:10000,phase:'awaiting_unlock'},expect:'reject unknown external phase; no shown or authorize'},
+  {id:'expired-unlock',event:{callId,eoa:low(callee),remainingMs:0,phase:'load'},expect:'expired; no shown, wait extension or authorize'},
   {id:'prepare-ack',ack:{type:'ack',reqId:8,ok:true,result:{channel:channels.ev}},expect:'reqId maps to bound call; no callId in ACK'},
   {id:'forget-ack',ack:{type:'ack',reqId:9,ok:true,result:{}},expect:'idempotent'},
   {id:'unlock-failure',ack:{type:'ack',reqId:7,ok:false,error:'needs_unlock'},expect:'no signing or uplink'},
@@ -180,7 +184,17 @@ const output={
   {id:'restart',op:'TempSig',input:{sid:channels.ev.sid,text:'test'},fault:'process restarted',expect:'unknown_sid'},
   {id:'account-switch',op:'DecryptInner',input:{sid:channels.ev.sid,armor:'test'},fault:'account switched',expect:'unknown_sid'}]},
  'hello/capability.json':makeHelloVectors(),
- 'lifecycle/cvc2-header.json':{source:'voice rule §2.3; §126 and §129.2 behavioral rules',scope:'Existing 24-byte decrypted CVC2 media header only. §126 proposed extra leading 4 bytes is unresolved; this vector does not assert a second field.',layout:'ver u8, kind u8, role u8, flags u8, seq u32 BE, captureMs u64 BE, frameId u32 BE, fragIdx u16 BE, fragCnt u16 BE',cases:[
+ 'lifecycle/cvc2-header.json':{source:'voice rule §2.3; §126 and §129.2 behavioral rules; r3 64-position receive window',scope:'Existing 24-byte decrypted CVC2 media header only. §126 proposed extra leading 4 bytes is unresolved; this vector does not assert a second field.',layout:'ver u8, kind u8, role u8, flags u8, seq u32 BE, captureMs u64 BE, frameId u32 BE, fragIdx u16 BE, fragCnt u16 BE',replayWindow:{positions:64,per:'receive channel and sending direction',inclusive:'H-63 <= seq <= H',cases:[
+  {id:'inside-minus-one',accepted:[0,163],candidate:101,distance:62,expect:'accept unseen; H remains 163'},
+  {id:'inside-edge',accepted:[0,163],candidate:100,distance:63,expect:'accept unseen; H remains 163'},
+  {id:'outside-plus-one',accepted:[0,163],candidate:99,distance:64,expect:'discard; H remains 163'},
+  {id:'outside-next',accepted:[0,163],candidate:98,distance:65,expect:'discard; H remains 163'},
+  {id:'duplicate-edge',accepted:[0,163,100],candidate:100,distance:63,expect:'discard duplicate'},
+  {id:'advance-evicts-edge',accepted:[0,163,100,164],candidate:100,distance:64,expect:'discard evicted old seq'},
+  {id:'near-wrap-last-valid',accepted:[0,4294967293],candidate:4294967294,expect:'accept; H becomes 4294967294; sender ends before next'},
+  {id:'near-wrap-forbidden',accepted:[0,4294967294],candidate:4294967295,expect:'discard reserved seq; H remains 4294967294'},
+  {id:'near-wrap-old-zero',accepted:[0,4294967294],candidate:0,expect:'discard old seq; no modular wrap'},
+  {id:'invalid-high-no-advance',accepted:[0,163],candidate:300,fault:'authentication or control body invalid',thenCandidate:100,expect:'discard invalid high without advancing H; accept unseen 100'}]},cases:[
   {seq:0,headerHex:mediaHeader(0),expect:'first media frame accepted'},
   {seq:2,headerHex:mediaHeader(2),expect:'out-of-order nonduplicate accepted'},
   {seq:2,headerHex:mediaHeader(2),expect:'duplicate discarded'},

@@ -1,7 +1,115 @@
 {
-  "source": "voice rule §2.3; §126 and §129.2 behavioral rules",
+  "source": "voice rule §2.3; §126 and §129.2 behavioral rules; r3 64-position receive window",
   "scope": "Existing 24-byte decrypted CVC2 media header only. §126 proposed extra leading 4 bytes is unresolved; this vector does not assert a second field.",
   "layout": "ver u8, kind u8, role u8, flags u8, seq u32 BE, captureMs u64 BE, frameId u32 BE, fragIdx u16 BE, fragCnt u16 BE",
+  "replayWindow": {
+    "positions": 64,
+    "per": "receive channel and sending direction",
+    "inclusive": "H-63 <= seq <= H",
+    "cases": [
+      {
+        "id": "inside-minus-one",
+        "accepted": [
+          0,
+          163
+        ],
+        "candidate": 101,
+        "distance": 62,
+        "expect": "accept unseen; H remains 163"
+      },
+      {
+        "id": "inside-edge",
+        "accepted": [
+          0,
+          163
+        ],
+        "candidate": 100,
+        "distance": 63,
+        "expect": "accept unseen; H remains 163"
+      },
+      {
+        "id": "outside-plus-one",
+        "accepted": [
+          0,
+          163
+        ],
+        "candidate": 99,
+        "distance": 64,
+        "expect": "discard; H remains 163"
+      },
+      {
+        "id": "outside-next",
+        "accepted": [
+          0,
+          163
+        ],
+        "candidate": 98,
+        "distance": 65,
+        "expect": "discard; H remains 163"
+      },
+      {
+        "id": "duplicate-edge",
+        "accepted": [
+          0,
+          163,
+          100
+        ],
+        "candidate": 100,
+        "distance": 63,
+        "expect": "discard duplicate"
+      },
+      {
+        "id": "advance-evicts-edge",
+        "accepted": [
+          0,
+          163,
+          100,
+          164
+        ],
+        "candidate": 100,
+        "distance": 64,
+        "expect": "discard evicted old seq"
+      },
+      {
+        "id": "near-wrap-last-valid",
+        "accepted": [
+          0,
+          4294967293
+        ],
+        "candidate": 4294967294,
+        "expect": "accept; H becomes 4294967294; sender ends before next"
+      },
+      {
+        "id": "near-wrap-forbidden",
+        "accepted": [
+          0,
+          4294967294
+        ],
+        "candidate": 4294967295,
+        "expect": "discard reserved seq; H remains 4294967294"
+      },
+      {
+        "id": "near-wrap-old-zero",
+        "accepted": [
+          0,
+          4294967294
+        ],
+        "candidate": 0,
+        "expect": "discard old seq; no modular wrap"
+      },
+      {
+        "id": "invalid-high-no-advance",
+        "accepted": [
+          0,
+          163
+        ],
+        "candidate": 300,
+        "fault": "authentication or control body invalid",
+        "thenCandidate": 100,
+        "expect": "discard invalid high without advancing H; accept unseen 100"
+      }
+    ]
+  },
   "cases": [
     {
       "seq": 0,

@@ -1,5 +1,9 @@
 {
-  "source": "Astra §1, §4, §6; r2 contract §3 and §5",
+  "source": "Astra §1, §4, §6; r3 contract §3 and §5",
+  "unlockPhase": [
+    "load",
+    "input"
+  ],
   "cases": [
     {
       "id": "first-ready-caller",
@@ -47,8 +51,10 @@
         "system answer intent",
         "host wait item and incomingCallBind",
         "incomingCallUnlockRequest",
+        "same bound account/call/session/generation input becomes operable",
+        "send incomingCallUnlockShown once",
         "PWA unlock",
-        "ack success",
+        "matching ack success",
         "PWA resumes same intent",
         "authorize",
         "Prepare and signed accept",
@@ -59,7 +65,11 @@
         "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
         "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
         "remainingMs": 10000,
-        "phase": "awaiting_unlock"
+        "phase": "load"
+      },
+      "shown": {
+        "type": "incomingCallUnlockShown",
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1"
       },
       "ack": {
         "type": "ack",
@@ -70,7 +80,48 @@
           "eoa": "0x1563915e194d8cfba1943570603f7606a3115508"
         }
       },
-      "expect": "single accept"
+      "expect": "single shown and single accept; shown alone does not authorize"
+    },
+    {
+      "id": "input-already-shown",
+      "event": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "remainingMs": 10000,
+        "phase": "input"
+      },
+      "expect": "no second incomingCallUnlockShown; wait for matching unlock ACK and resumed intent"
+    },
+    {
+      "id": "load-not-operable",
+      "event": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "remainingMs": 10000,
+        "phase": "load"
+      },
+      "fault": "input control not operable or bound request changed",
+      "expect": "no incomingCallUnlockShown; no authorize"
+    },
+    {
+      "id": "invalid-awaiting-unlock",
+      "event": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "remainingMs": 10000,
+        "phase": "awaiting_unlock"
+      },
+      "expect": "reject unknown external phase; no shown or authorize"
+    },
+    {
+      "id": "expired-unlock",
+      "event": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "remainingMs": 0,
+        "phase": "load"
+      },
+      "expect": "expired; no shown, wait extension or authorize"
     },
     {
       "id": "prepare-ack",
