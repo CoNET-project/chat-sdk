@@ -1,0 +1,181 @@
+#!/usr/bin/env node
+// Deterministic V4 conformance fixtures. All keys are disposable test keys.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { Wallet, verifyMessage } from 'ethers';
+import * as openpgp from 'openpgp';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const check = process.argv.includes('--check');
+const fixture = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/test-only-pgp.json'), 'utf8'));
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const lines = (...s) => s.join('\n');
+const caller = new Wallet('0x' + '11'.repeat(32));
+const callee = new Wallet('0x' + '22'.repeat(32));
+const low = w => w.address.toLowerCase();
+const callId = 'a1'.repeat(16), sessionId = 'b2'.repeat(16);
+const createdAt = 1796256000000, expiresAt = createdAt + 900000;
+const bytes32 = n => Buffer.alloc(32, n).toString('base64');
+const roles = ['cv', 'cV', 'ev', 'eV'];
+const keys = new Map();
+for (const f of fixture.keys) {
+  const publicKey = await openpgp.readKey({ armoredKey: f.publicKey });
+  const privateKey = await openpgp.readPrivateKey({ armoredKey: f.privateKey });
+  const plaintext = await openpgp.decrypt({ message: await openpgp.readMessage({ armoredMessage: f.armor }), decryptionKeys: privateKey, format: 'utf8' });
+  if (plaintext.data !== f.plaintext) throw new Error(`PGP fixture failed: ${f.role}`);
+  keys.set(f.role, { ...f, fingerprint: publicKey.getFingerprint().toLowerCase() });
+}
+if (keys.size !== 4 || new Set([...keys.values()].map(x => x.fingerprint)).size !== 4) throw new Error('Four unique test PGP keys required');
+const roleWallet = {cv: caller, cV: caller, ev: callee, eV: callee};
+const channels = {};
+const authVectors = {};
+for (const [i, role] of roles.entries()) {
+  const owner = roleWallet[role], f = keys.get(role);
+  const sid = (i + 1).toString(16).repeat(32);
+  const temp = new Wallet('0x' + (i + 3).toString(16).repeat(64)).address.toLowerCase();
+  const validUntil = expiresAt;
+  const canonical = lines('CoNET voice_pgp_auth_v1', `callId:${callId}`, `sessionId:${sessionId}`, `channel:${role}`, `temp:${temp}`, `tempPgpFpr:${f.fingerprint}`, `from:${low(owner)}`, `validUntil:${validUntil}`);
+  const sig = await owner.signMessage(canonical);
+  if (verifyMessage(canonical, sig).toLowerCase() !== low(owner)) throw new Error(`Auth signature failed: ${role}`);
+  channels[role] = {sid, key:bytes32(i + 1), wk:bytes32(i + 5), temp, tempPgpFpr:f.fingerprint, tempPgpArmor:f.publicKey, auth:{from:low(owner),validUntil,sig}};
+  authVectors[role] = {canonical,canonicalUtf8Hex:Buffer.from(canonical).toString('hex'),canonicalSha256:sha(canonical),sig,recovered:verifyMessage(canonical,sig).toLowerCase()};
+}
+const channelLine = role => {const c=channels[role]; return `role:${role} sid:${c.sid} key:${c.key} wk:${c.wk} temp:${c.temp} tempPgpFpr:${c.tempPgpFpr} armorSha256:${sha(c.tempPgpArmor)}`};
+const offerChansText = lines(...roles.slice(0,2).map(channelLine));
+const acceptChansText = lines(...roles.slice(2).map(channelLine));
+const offerText = lines('CoNET voice_call_offer_v4',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(caller)}`,`to:${low(callee)}`,`createdAt:${createdAt}`,`expiresAt:${expiresAt}`,`timestamp:${createdAt}`,'codec:opus',`chansDigest:${sha(offerChansText)}`);
+const offer = {type:'voice_call_offer_v1',proto:4,callId,sessionId,from:low(caller),to:low(callee),codec:'opus',createdAt,expiresAt,timestamp:createdAt,cv:channels.cv,cV:channels.cV,sig:await caller.signMessage(offerText)};
+const pay = {}, payVectors = {};
+for (const role of roles) {
+  const temp=channels[role].temp, notAfter=Math.floor(expiresAt/1000);
+  const maxBytes=0,maxSeconds=0;
+  const canonical=lines('conet.voice.sse.pay.v3',`temp=${temp}`,`notAfter=${notAfter}`,`maxBytes=${maxBytes}`,`maxSeconds=${maxSeconds}`);
+  const sig=await callee.signMessage(canonical);
+  if (verifyMessage(canonical,sig).toLowerCase() !== low(callee)) throw new Error(`Pay signature failed: ${role}`);
+  pay[`${role}_pay`]={role,temp,notAfter,maxBytes,maxSeconds,sig};
+  payVectors[role]={canonical,canonicalUtf8Hex:Buffer.from(canonical).toString('hex'),canonicalSha256:sha(canonical),sig,recovered:verifyMessage(canonical,sig).toLowerCase()};
+}
+const payText=lines(...roles.map(role=>{const p=pay[`${role}_pay`];return `role:${role} temp:${p.temp} notAfter:${p.notAfter} maxBytes:${p.maxBytes} maxSeconds:${p.maxSeconds} sig:${p.sig}`}));
+const acceptText=lines('CoNET voice_call_accept_v4',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(callee)}`,`to:${low(caller)}`,`offerSigSha256:${sha(offer.sig)}`,`chansDigest:${sha(acceptChansText)}`,`payDigest:${sha(payText)}`,`createdAt:${createdAt+1000}`,`expiresAt:${expiresAt}`);
+const accept={type:'voice_call_accept_v1',proto:4,callId,sessionId,from:low(callee),to:low(caller),createdAt:createdAt+1000,expiresAt,ev:channels.ev,eV:channels.eV,...pay,sig:await callee.signMessage(acceptText)};
+const frameText=lines('CoNET voice_frame_v2','type:voice_end_v1',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(caller)}`,`at:${createdAt+2000}`,'seq:1');
+const frameSig=await caller.signMessage(frameText);
+if (verifyMessage(offerText,offer.sig).toLowerCase() !== low(caller) || verifyMessage(acceptText,accept.sig).toLowerCase() !== low(callee) || verifyMessage(frameText,frameSig).toLowerCase() !== low(caller)) throw new Error('Outer signature recovery failed');
+const mediaHeader = seq => {
+  const b=Buffer.alloc(24);
+  b.writeUInt8(2,0); b.writeUInt8(0,1); b.writeUInt8(0,2); b.writeUInt8(0,3);
+  b.writeUInt32BE(seq,4); b.writeBigUInt64BE(BigInt(createdAt),8);
+  b.writeUInt32BE(7,16); b.writeUInt16BE(0,20); b.writeUInt16BE(1,22);
+  return b.toString('hex');
+};
+const output={
+ 'wire/offer-accept.json':{source:'§108, §128–130, §140–145, §157, §173',offer,accept,negative:[
+  {id:'offer-missing-proto',mutation:'delete offer.proto',expect:'silent_reject'},
+  {id:'offer-proto-3',mutation:'offer.proto=3',expect:'silent_reject'},
+  {id:'offer-old-caller-field',mutation:'offer.callerPgp="legacy"',expect:'silent_reject'},
+  {id:'offer-tk',mutation:'offer.cv.tk="legacy"',expect:'silent_reject'},
+  {id:'offer-wrong-type',mutation:'offer.type="voice_call_offer_v4"',expect:'silent_reject'},
+  {id:'offer-bad-key-encoding',mutation:'offer.cv.key=hex(32 bytes)',expect:'silent_reject'},
+  {id:'offer-bad-key-type',mutation:'offer.cv.key=42',expect:'silent_reject'},
+  {id:'offer-bad-fpr',mutation:'offer.cv.tempPgpFpr=40 zeroes',expect:'silent_reject'},
+  {id:'offer-auth-extra',mutation:'offer.cv.auth.tempPgpFpr=offer.cv.tempPgpFpr',expect:'silent_reject'},
+  {id:'offer-stale',mutation:'now=offer.expiresAt+1',expect:'silent_reject'},
+  {id:'offer-future',mutation:'now=offer.createdAt-300001',expect:'silent_reject'},
+  {id:'offer-replay',mutation:'deliver same signed offer twice',expect:'single_ring'},
+  {id:'accept-wrong-offer',mutation:'replace retained offer.sig with another signature',expect:'silent_reject'},
+  {id:'accept-pay-wrong-payer',mutation:'resign accept.cv_pay with caller account',expect:'silent_reject'},
+  {id:'accept-pay-seconds-ms',mutation:'accept.cv_pay.notAfter=expiresAt',expect:'silent_reject'},
+  {id:'accept-unknown-payer',mutation:'accept.cv_pay.payer=accept.from',expect:'silent_reject'},
+  {id:'envelope-signer-mismatch',mutation:'outer signed envelope from callee but offer.from is caller',expect:'silent_reject'},
+  {id:'control-proto-absent',mutation:'delete ringing.proto',expect:'silent_reject'},
+  {id:'control-proto-3',mutation:'reject.proto=3',expect:'silent_reject'},
+  {id:'reject-reason-invalid',mutation:'reject.reason="other"',expect:'silent_reject'},
+  {id:'oversize',mutation:'serialized UTF-8 bytes=16385',expect:'silent_reject'}]},
+ 'crypto/canonical.json':{source:'§79.3, §96.1, §108.3–108.7',testOnlyAccounts:{caller:low(caller),callee:low(callee)},auth:authVectors,pay:payVectors,offer:{canonical:offerText,canonicalUtf8Hex:Buffer.from(offerText).toString('hex'),canonicalSha256:sha(offerText),sig:offer.sig,recovered:verifyMessage(offerText,offer.sig).toLowerCase(),chansText:offerChansText,chansDigest:sha(offerChansText)},accept:{canonical:acceptText,canonicalUtf8Hex:Buffer.from(acceptText).toString('hex'),canonicalSha256:sha(acceptText),sig:accept.sig,recovered:verifyMessage(acceptText,accept.sig).toLowerCase(),offerSigSha256:sha(offer.sig),chansText:acceptChansText,chansDigest:sha(acceptChansText),payText,payDigest:sha(payText)},endFrame:{canonical:frameText,canonicalUtf8Hex:Buffer.from(frameText).toString('hex'),canonicalSha256:sha(frameText),sig:frameSig,recovered:verifyMessage(frameText,frameSig).toLowerCase()}},
+ 'crypto/negative.json':{source:'§79.3–79.5, §96.1, §108.7',cases:[
+  {id:'auth-channel-swap',mutation:'use cv.auth at cV',expect:'reject'},
+  {id:'auth-wrong-from',mutation:'set cv.auth.from to callee without resigning',expect:'reject'},
+  {id:'auth-expired',mutation:'now=cv.auth.validUntil+1',expect:'reject'},
+  {id:'auth-after-offer',mutation:'cv.auth.validUntil=offer.expiresAt+1',expect:'reject'},
+  {id:'armor-tamper',mutation:'replace cv.tempPgpArmor with cV.tempPgpArmor',expect:'reject'},
+  {id:'offer-key-tamper',mutation:'replace offer.cv.key with offer.cV.key',expect:'reject'},
+  {id:'offer-to-tamper',mutation:'replace offer.to with caller address',expect:'reject'},
+  {id:'accept-pay-tamper',mutation:'replace accept.cv_pay.maxBytes with 1',expect:'reject'},
+  {id:'frame-replay',mutation:'deliver same authenticated seq=1 twice',expect:'second_discard'},
+  {id:'frame-old-seq',mutation:'after accepted seq=2 deliver seq=1',expect:'discard'},
+  {id:'frame-wrong-peer',mutation:'sign frame with callee while from remains caller',expect:'discard'},
+  {id:'frame-wrong-session',mutation:'replace signed frame.sessionId with another call session',expect:'discard'},
+  {id:'frame-wrong-direction',mutation:'replay signed control on opposite channel direction',expect:'discard'},
+  {id:'frame-invalid-high-seq',mutation:'submit seq=999999 with invalid sig before valid seq=2',expect:'discard high seq; valid seq=2 remains acceptable'},
+  {id:'frame-at-outside-window',mutation:'at outside approved T_sys window',expect:'discard; boundary TBD'}]},
+ 'ephemeral/pgp-cross-language.json':{source:'§94, §107.4, §119, §132',warning:fixture.warning,cases:fixture.keys.map(f=>({role:f.role,fingerprint:keys.get(f.role).fingerprint,publicKey:f.publicKey,privateKey:f.privateKey,armor:f.armor,plaintext:f.plaintext,expect:'decrypt_ok'})),negative:[{id:'wrong-sid-key',mutation:'decrypt cv armor using cV key',expect:'decrypt_failed'},{id:'bad-armor',mutation:'truncate encrypted armor',expect:'decrypt_failed'},{id:'forgotten',mutation:'forget cv then TempSig/DecryptInner',expect:'unknown_sid'}]},
+ 'ephemeral/api.json':{source:'§83, §119, §123, §132',cases:[
+  {id:'prepare-caller',op:'Prepare',input:{role:'caller',sid:channels.cv.sid,needPgp:true},expect:'ok, channel, unique temp and PGP'},
+  {id:'prepare-callee',op:'Prepare',input:{role:'callee',sid:channels.ev.sid,needPgp:true},expect:'ok, channel, unique temp and PGP'},
+  {id:'duplicate-prepare',op:'Prepare',input:{role:'caller',sid:channels.cv.sid,needPgp:true},expect:'bad_request; original key retained'},
+  {id:'concurrent-prepare-same-sid',op:'Prepare',input:{role:'caller',sid:channels.cv.sid,needPgp:true},expect:'exactly one ok, one bad_request; no key replacement'},
+  {id:'forget-twice',op:'Forget',input:{sid:channels.cv.sid},expect:'ok both calls'},
+  {id:'temp-sig-after-forget',op:'TempSig',input:{sid:channels.cv.sid,text:'test'},expect:'unknown_sid'},
+  {id:'decrypt-after-forget',op:'DecryptInner',input:{sid:channels.cv.sid,armor:'test'},expect:'unknown_sid'},
+  {id:'need-pgp-failed',op:'Prepare',input:{role:'caller',sid:channels.cV.sid,needPgp:true},fault:'PGP unavailable',expect:'keygen_failed; no partial entry'},
+  {id:'late-result',op:'Prepare',input:{role:'caller',sid:channels.cV.sid,needPgp:true},fault:'response after 10s timeout and one retry',expect:'late key forgotten; no call resurrected'},
+  {id:'restart',op:'TempSig',input:{sid:channels.ev.sid,text:'test'},fault:'process restarted',expect:'unknown_sid'},
+  {id:'account-switch',op:'DecryptInner',input:{sid:channels.ev.sid,armor:'test'},fault:'account switched',expect:'unknown_sid'}]},
+ 'hello/capability.json':{source:'§164–165, §174, §176, §178',releaseBase:['identity.provision','signing.local','lifecycle.daemon','inbound.deferAck','inbound.generation.v1','history.v2','call.control','voice.delegated','presence.query','mailbox.command','send.mailboxWrap','history.local.v1','history.page.v1','layout.cache.v1','identity.kpresent.v1','identity.native-keys.v1','wallet.passcode.v1'],v4Addition:'voiceCallV4',cases:[
+  {id:'ios-ok',nativeApp:{platform:'ios',version:'1.5.8',build:'105'},capabilities:['voiceCallV4'],expect:'allow'},
+  {id:'android-ok',nativeApp:{platform:'android',version:'1.0.165',build:'184'},capabilities:['voiceCallV4'],expect:'allow'},
+  {id:'missing-capability',nativeApp:{platform:'ios',version:'1.5.8',build:'105'},capabilities:[],expect:'old_shell'},
+  {id:'missing-native-app',capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'empty-version',nativeApp:{platform:'ios',version:'',build:'105'},capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'bad-version',nativeApp:{platform:'ios',version:'v1.5.8',build:'105'},capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'too-many-version-parts',nativeApp:{platform:'ios',version:'1.5.8.1.2',build:'105'},capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'bad-build',nativeApp:{platform:'android',version:'1.0.165',build:'10a'},capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'bad-platform',nativeApp:{platform:'web',version:'1.0.165',build:'184'},capabilities:['voiceCallV4'],expect:'old_shell'},
+  {id:'hello-timeout',fault:'no response in 10s',expect:'old_shell'},
+  {id:'hello-malformed',fault:'malformed response',expect:'old_shell'},
+  {id:'browser',environment:'pure browser',expect:'browser; shell gate does not apply'},
+  {id:'zip-version-substitution',nativeApp:null,zipVersion:'0.53.75',capabilities:['voiceCallV4'],expect:'old_shell'}]},
+ 'lifecycle/cvc2-header.json':{source:'voice rule §2.3; §126 and §129.2 behavioral rules',scope:'Existing 24-byte decrypted CVC2 media header only. §126 proposed extra leading 4 bytes is unresolved; this vector does not assert a second field.',layout:'ver u8, kind u8, role u8, flags u8, seq u32 BE, captureMs u64 BE, frameId u32 BE, fragIdx u16 BE, fragCnt u16 BE',cases:[
+  {seq:0,headerHex:mediaHeader(0),expect:'first media frame accepted'},
+  {seq:2,headerHex:mediaHeader(2),expect:'out-of-order nonduplicate accepted'},
+  {seq:2,headerHex:mediaHeader(2),expect:'duplicate discarded'},
+  {seq:1,headerHex:mediaHeader(1),expect:'late nonduplicate accepted within fixed buffer window'},
+  {seq:4294967295,headerHex:mediaHeader(4294967295),expect:'terminal; no wraparound transmission'}]},
+ 'lifecycle/state.json':{source:'§40–43, §79, §103–107, §110, §116, §126, voice rule §7, owner 2026-12-02',cases:[
+  {id:'offer-to-ringing',steps:['verify signed offer','check expiry and replay key','record durable replay key','ring once'],expect:'ringing'},
+  {id:'no-offer-lockscreen',steps:['answer tapped','wait at most 10s for verified offer','none arrives'],expect:'local end; no false connected'},
+  {id:'answer-locked',steps:['answer tapped while uiUnlocked=false','request PWA unlock','bind on fulfill','authorize','accept only after allow'],expect:'no premature uplink'},
+  {id:'callback-before-channels',steps:['verified offer','callee signs accept and pay','send callback via chat route','caller verifies','then register four relay channels'],expect:'connected after channel readiness'},
+  {id:'authenticated-hangup',steps:['active','receive CVC2 control voice_end_v1','verify EIP-191 peer, call/session, seq, at','end local and remote system call','forget owned keys'],expect:'immediate peer end'},
+  {id:'preconnect-end-after-active',steps:['active','receive valid old chat route voice_end_v1 for same call'],expect:'ignore as stale preconnect control; remain active'},
+  {id:'multi-channel-duplicate-end',steps:['active','receive valid end on cv','receive same intent with valid per-channel seq on cV'],expect:'end and cleanup exactly once'},
+  {id:'unauthenticated-hangup',steps:['active','receive bad sig or wrong peer/seq/at control'],expect:'silent discard; remain active'},
+  {id:'connection-loss',steps:['active','8s without peer frames: reconnect same session via new random entry','1/2/4/8s backoff','25s no peer frame and no accepted local uplink'],expect:'end connection_lost and forget'},
+  {id:'late-hangup',steps:['local ended and keys forgotten','old authenticated hangup arrives'],expect:'no resurrection; no duplicate echo'},
+  {id:'reject',steps:['ringing','decline','send authenticated preconnect reject if verified temp key','end CallKit/Telecom','forget own keys'],expect:'no live RINGING'},
+  {id:'process-restart',steps:['active','process restart'],expect:'no private key recovery; stale call cannot reconnect'}],mediaSeq:[
+  {seq:0,expect:'accept first media frame'},
+  {seq:2,expect:'accept out of order after 0; no retransmission request for 1'},
+  {seq:2,expect:'discard duplicate'},
+  {seq:1,expect:'accept late nonduplicate within fixed buffer window'},
+  {seq:4294967295,expect:'end before any wraparound send'}],controlSeq:[
+  {seq:1,expect:'accept first authenticated control'},
+  {seq:1,expect:'discard duplicate'},
+  {seq:2,expect:'accept'},
+  {seq:1,expect:'discard rollback'}]}
+};
+for (const [name,value] of Object.entries(output)) {
+  const target=path.join(root,'vectors',name), body=JSON.stringify(value,null,2)+'\n';
+  if(check){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==body)throw new Error(`Mismatch ${name}`);}
+  else {fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,body);}
+}
+const entries=Object.keys(output).sort().map(name=>`${sha(fs.readFileSync(path.join(root,'vectors',name)))}  vectors/${name}`);
+entries.push(`${sha(fs.readFileSync(path.join(root,'fixtures/test-only-pgp.json')))}  fixtures/test-only-pgp.json`);
+entries.push(`${sha(fs.readFileSync(path.join(root,'generate.mjs')))}  generate.mjs`);
+entries.push(`${sha(fs.readFileSync(path.join(root,'CONTRACT-V4.md')))}  CONTRACT-V4.md`);
+const sums=entries.join('\n')+'\n', sumsPath=path.join(root,'SHA256SUMS');
+if(check){if(fs.readFileSync(sumsPath,'utf8')!==sums)throw new Error('SHA256SUMS mismatch');}
+else fs.writeFileSync(sumsPath,sums);
+console.log(`${check?'verified':'generated'} ${Object.keys(output).length} vectors; SHA256SUMS ${sha(sums)}`);

@@ -1,0 +1,159 @@
+{
+  "source": "§40–43, §79, §103–107, §110, §116, §126, voice rule §7, owner 2026-12-02",
+  "cases": [
+    {
+      "id": "offer-to-ringing",
+      "steps": [
+        "verify signed offer",
+        "check expiry and replay key",
+        "record durable replay key",
+        "ring once"
+      ],
+      "expect": "ringing"
+    },
+    {
+      "id": "no-offer-lockscreen",
+      "steps": [
+        "answer tapped",
+        "wait at most 10s for verified offer",
+        "none arrives"
+      ],
+      "expect": "local end; no false connected"
+    },
+    {
+      "id": "answer-locked",
+      "steps": [
+        "answer tapped while uiUnlocked=false",
+        "request PWA unlock",
+        "bind on fulfill",
+        "authorize",
+        "accept only after allow"
+      ],
+      "expect": "no premature uplink"
+    },
+    {
+      "id": "callback-before-channels",
+      "steps": [
+        "verified offer",
+        "callee signs accept and pay",
+        "send callback via chat route",
+        "caller verifies",
+        "then register four relay channels"
+      ],
+      "expect": "connected after channel readiness"
+    },
+    {
+      "id": "authenticated-hangup",
+      "steps": [
+        "active",
+        "receive CVC2 control voice_end_v1",
+        "verify EIP-191 peer, call/session, seq, at",
+        "end local and remote system call",
+        "forget owned keys"
+      ],
+      "expect": "immediate peer end"
+    },
+    {
+      "id": "preconnect-end-after-active",
+      "steps": [
+        "active",
+        "receive valid old chat route voice_end_v1 for same call"
+      ],
+      "expect": "ignore as stale preconnect control; remain active"
+    },
+    {
+      "id": "multi-channel-duplicate-end",
+      "steps": [
+        "active",
+        "receive valid end on cv",
+        "receive same intent with valid per-channel seq on cV"
+      ],
+      "expect": "end and cleanup exactly once"
+    },
+    {
+      "id": "unauthenticated-hangup",
+      "steps": [
+        "active",
+        "receive bad sig or wrong peer/seq/at control"
+      ],
+      "expect": "silent discard; remain active"
+    },
+    {
+      "id": "connection-loss",
+      "steps": [
+        "active",
+        "8s without peer frames: reconnect same session via new random entry",
+        "1/2/4/8s backoff",
+        "25s no peer frame and no accepted local uplink"
+      ],
+      "expect": "end connection_lost and forget"
+    },
+    {
+      "id": "late-hangup",
+      "steps": [
+        "local ended and keys forgotten",
+        "old authenticated hangup arrives"
+      ],
+      "expect": "no resurrection; no duplicate echo"
+    },
+    {
+      "id": "reject",
+      "steps": [
+        "ringing",
+        "decline",
+        "send authenticated preconnect reject if verified temp key",
+        "end CallKit/Telecom",
+        "forget own keys"
+      ],
+      "expect": "no live RINGING"
+    },
+    {
+      "id": "process-restart",
+      "steps": [
+        "active",
+        "process restart"
+      ],
+      "expect": "no private key recovery; stale call cannot reconnect"
+    }
+  ],
+  "mediaSeq": [
+    {
+      "seq": 0,
+      "expect": "accept first media frame"
+    },
+    {
+      "seq": 2,
+      "expect": "accept out of order after 0; no retransmission request for 1"
+    },
+    {
+      "seq": 2,
+      "expect": "discard duplicate"
+    },
+    {
+      "seq": 1,
+      "expect": "accept late nonduplicate within fixed buffer window"
+    },
+    {
+      "seq": 4294967295,
+      "expect": "end before any wraparound send"
+    }
+  ],
+  "controlSeq": [
+    {
+      "seq": 1,
+      "expect": "accept first authenticated control"
+    },
+    {
+      "seq": 1,
+      "expect": "discard duplicate"
+    },
+    {
+      "seq": 2,
+      "expect": "accept"
+    },
+    {
+      "seq": 1,
+      "expect": "discard rollback"
+    }
+  ]
+}

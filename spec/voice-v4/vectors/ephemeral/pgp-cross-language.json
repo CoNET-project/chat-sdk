@@ -1,0 +1,59 @@
+{
+  "source": "§94, §107.4, §119, §132",
+  "warning": "TEST ONLY. Publicly committed disposable keys. Never use for accounts or production.",
+  "cases": [
+    {
+      "role": "cv",
+      "fingerprint": "ad8fdb96eb17c8eabbbf21c83ebc8623b5ff7be7",
+      "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdASTXvR5duaf/8+Etiws7Uc2MwfoDQDPcE\nCcZ87jvl+GTND1Y0IGN2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nED68hiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeSGWHkC9gtNLHOqxeSTVDx4IrZVoS8sDDeGFQMSDOAHwUVCggODAQWAAIB\nAhkBApsDAh4BFiEErY/blusXyOq7vyHIPryGI7X/e+cAAENtAQCjjRlvFKyQ\nTjSs6MVP6Q0Fs468yzdYLRwdgdhs7GXIpQD5Adil2fG+wOR/OFGrHnivoTML\n8BDrYJ9XDWiy2JWxbQzOOARrEJIqEgorBgEEAZdVAQUBAQdANSdM6RZxrSiM\nA/2SgzLRBX32KqnmvdOFF0kNeZ3aKGsDAQgHwr4EGBYKAHAFgmsQkioJED68\nhiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdw\nGbyKpqjJhn4GWp2gkd7LZ+RZ2ho/UJWAtpiAgmagpgKbDBYhBK2P25brF8jq\nu78hyD68hiO1/3vnAABS3gD/cRgqF28w+DgrUNADij1lN25C9jTMRo4YSTbY\nHDtToh4BAMFi3qXMTdw3LPF/+szl0U5hgyWcsRoDBWXdpgUcfHcO\n=fjL/\n-----END PGP PUBLIC KEY BLOCK-----\n",
+      "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxVgEaxCSKhYJKwYBBAHaRw8BAQdASTXvR5duaf/8+Etiws7Uc2MwfoDQDPcE\nCcZ87jvl+GQAAPwJvAZoymQXAZLwukWoyC9UtHb4EzBuD+f9EnuzQFbbkA/w\nzQ9WNCBjdiBURVNUIE9OTFnCwBMEExYKAIUFgmsQkioDCwkHCRA+vIYjtf97\n50UUAAAAAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3Jnkhlh5AvY\nLTSxzqsXkk1Q8eCK2VaEvLAw3hhUDEgzgB8FFQoIDgwEFgACAQIZAQKbAwIe\nARYhBK2P25brF8jqu78hyD68hiO1/3vnAABDbQEAo40ZbxSskE40rOjFT+kN\nBbOOvMs3WC0cHYHYbOxlyKUA+QHYpdnxvsDkfzhRqx54r6EzC/AQ62CfVw1o\nstiVsW0Mx10EaxCSKhIKKwYBBAGXVQEFAQEHQDUnTOkWca0ojAP9koMy0QV9\n9iqp5r3ThRdJDXmd2ihrAwEIBwAA/0NS8wzbancL1L4OpbdEe2eFdYqLrPkE\nWwX/Qfg4ClwAD2rCvgQYFgoAcAWCaxCSKgkQPryGI7X/e+dFFAAAAAAAHAAg\nc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ3AZvIqmqMmGfgZanaCR3stn\n5FnaGj9QlYC2mICCZqCmApsMFiEErY/blusXyOq7vyHIPryGI7X/e+cAAFLe\nAP9xGCoXbzD4OCtQ0AOKPWU3bkL2NMxGjhhJNtgcO1OiHgEAwWLepcxN3Dcs\n8X/6zOXRTmGDJZyxGgMFZd2mBRx8dw4=\n=Swvx\n-----END PGP PRIVATE KEY BLOCK-----\n",
+      "armor": "-----BEGIN PGP MESSAGE-----\n\nwV4DzkM1D3jfpZ4SAQdAymOcwR3Dol5iHjqR3RJ+QbhRweyEpxgDZcYzsxEV\nRy0w3797x9zb6i3GNs87Iw1qIitdGQ92vyWFtCNPzuopzbDco2ayOe30ca6x\nU9NTyU9f0k8BwGbsihfj5WC6BDH0P3h4vAatbbG6umrqN83FHXM7HUc+R9xL\nerDoKRGWG0q+DlawM5dsEZjIzUZJdxhlLgJRU6KnfcU1AslC+cSJEliE\n=ETcp\n-----END PGP MESSAGE-----\n",
+      "plaintext": "V4 test-only inner cv callback",
+      "expect": "decrypt_ok"
+    },
+    {
+      "role": "cV",
+      "fingerprint": "d7ffac44c1e933b6bf9bde06fd752fa828ed48a3",
+      "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAI5ufGJ/qNDawkesshg29d/XJOvA6dTQh\nMvAIi9xsWaXND1Y0IGNWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEP11L6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmfl/Ctn8pcTDjysyrJ3D08ao9p4KztViPI80bDn5HeF4QUVCggODAQWAAIB\nAhkBApsDAh4BFiEE1/+sRMHpM7a/m94G/XUvqCjtSKMAACIqAQCoSDCjSJ0H\n0BAI9M3JTbNbErDkCRMgm2OeECmDRyXW5gD/VpSh/DDmIy+jmI9RX9zQ2TEs\njyfbiKU3JWCnez/x+A7OOARrEJIqEgorBgEEAZdVAQUBAQdAYoguO5DBXv3l\nAmfnNWK3CtSXhNoy11QEmQHtuARQ/i8DAQgHwr4EGBYKAHAFgmsQkioJEP11\nL6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdL\nr8NGJfpTv0dA2TOGE1cIbMOQdJ6Z1S/UG+kxPOfD5QKbDBYhBNf/rETB6TO2\nv5veBv11L6go7UijAACWMAEAm28cg3L5QICKnqCksxzGpgsbDEdcoI0283De\nXT/bvDABAPLtOUKgVTy/6cXKRk1GYpIlNbt03mNRY87ZlA9Z5DQI\n=Ctrc\n-----END PGP PUBLIC KEY BLOCK-----\n",
+      "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxVgEaxCSKhYJKwYBBAHaRw8BAQdAI5ufGJ/qNDawkesshg29d/XJOvA6dTQh\nMvAIi9xsWaUAAP9GKouCJ5wJK80Qp3Yl7QYDaJsH/2d+m+ulam+AZWfx/A+z\nzQ9WNCBjViBURVNUIE9OTFnCwBMEExYKAIUFgmsQkioDCwkHCRD9dS+oKO1I\no0UUAAAAAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3Jn5fwrZ/KX\nEw48rMqydw9PGqPaeCs7VYjyPNGw5+R3heEFFQoIDgwEFgACAQIZAQKbAwIe\nARYhBNf/rETB6TO2v5veBv11L6go7UijAAAiKgEAqEgwo0idB9AQCPTNyU2z\nWxKw5AkTIJtjnhApg0cl1uYA/1aUofww5iMvo5iPUV/c0NkxLI8n24ilNyVg\np3s/8fgOx10EaxCSKhIKKwYBBAGXVQEFAQEHQGKILjuQwV795QJn5zVitwrU\nl4TaMtdUBJkB7bgEUP4vAwEIBwAA/2eRveCkYifnbXLHlSQSd+v8fjNE0f5l\nsQ+gKa9z3mVwEf7CvgQYFgoAcAWCaxCSKgkQ/XUvqCjtSKNFFAAAAAAAHAAg\nc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ0uvw0Yl+lO/R0DZM4YTVwhs\nw5B0npnVL9Qb6TE858PlApsMFiEE1/+sRMHpM7a/m94G/XUvqCjtSKMAAJYw\nAQCbbxyDcvlAgIqeoKSzHMamCxsMR1ygjTbzcN5dP9u8MAEA8u05QqBVPL/p\nxcpGTUZikiU1u3TeY1FjztmUD1nkNAg=\n=iYwL\n-----END PGP PRIVATE KEY BLOCK-----\n",
+      "armor": "-----BEGIN PGP MESSAGE-----\n\nwV4DS/dwhRtwdDgSAQdAVPrvtQIulgXMMix41dJpQwlE4MTuRrgXBc+xahO+\ndikwuH4g91YyksGq4RyPzeesysZtQPUuqaFBtrsrQKmugmb+NgSbKCSe2xgG\nX6xWCkFU0k8B931hzN32wo88OP1f6eAT7/JHrmu82Nq/BM61Jg7XLQRRLwki\nSCa9YeRnY4q+sqDBHkOOKIUtJr/6O+urBQ3FoGs97iw/suCL4w0sZ1GA\n=08Vq\n-----END PGP MESSAGE-----\n",
+      "plaintext": "V4 test-only inner cV callback",
+      "expect": "decrypt_ok"
+    },
+    {
+      "role": "ev",
+      "fingerprint": "1d119a3e277e21ea4dd2c603a6c80f466636e6ab",
+      "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAtGHS6o99to0wZ51p9sBfL4lSIpsSRa8d\ngH0ujmwyNiXND1Y0IGV2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEKbID0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeD266J724Tu+u24YVpgksA9l9nHR4VtL2hYaoseZpyYAUVCggODAQWAAIB\nAhkBApsDAh4BFiEEHRGaPid+IepN0sYDpsgPRmY25qsAAHgfAQC8Fx1pERyi\ngnrW6PDCBnsZZLbTP3QGaD6cR4hsNHg3IgEA1StYEyrABUQ7THeuHx0moSM9\ndTYveknyK0dJudFVggrOOARrEJIqEgorBgEEAZdVAQUBAQdALKNo1syUxL4W\nnP+SlWavAfMStfeXQje6ONx9/4Ao4QsDAQgHwr4EGBYKAHAFgmsQkioJEKbI\nD0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmfE\nGTwlgsRRXHcCrOaBupzixEN0wSb6im6AiWQDxLHr5wKbDBYhBB0Rmj4nfiHq\nTdLGA6bID0ZmNuarAABUXAEA1gS4FoWf96R+1EcmyZo+8EehEmwP1lzXP8HP\nfUPhBsYBAMLtp2VLC94reByOwYIIz7VE0qQZdhO10GqZjkp/6bIJ\n=74Mr\n-----END PGP PUBLIC KEY BLOCK-----\n",
+      "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxVgEaxCSKhYJKwYBBAHaRw8BAQdAtGHS6o99to0wZ51p9sBfL4lSIpsSRa8d\ngH0ujmwyNiUAAP9orZRzFnWkPDuQqazPXvB4HkRsIpTkfh+wLcIlJmhPyw+s\nzQ9WNCBldiBURVNUIE9OTFnCwBMEExYKAIUFgmsQkioDCwkHCRCmyA9GZjbm\nq0UUAAAAAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3Jng9uuie9u\nE7vrtuGFaYJLAPZfZx0eFbS9oWGqLHmacmAFFQoIDgwEFgACAQIZAQKbAwIe\nARYhBB0Rmj4nfiHqTdLGA6bID0ZmNuarAAB4HwEAvBcdaREcooJ61ujwwgZ7\nGWS20z90Bmg+nEeIbDR4NyIBANUrWBMqwAVEO0x3rh8dJqEjPXU2L3pJ8itH\nSbnRVYIKx10EaxCSKhIKKwYBBAGXVQEFAQEHQCyjaNbMlMS+Fpz/kpVmrwHz\nErX3l0I3ujjcff+AKOELAwEIBwAA/3dyIutO3zW+gi8steEenbzp2g4Zr9Dm\n+3bC3DSZdA9QEf3CvgQYFgoAcAWCaxCSKgkQpsgPRmY25qtFFAAAAAAAHAAg\nc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ8QZPCWCxFFcdwKs5oG6nOLE\nQ3TBJvqKboCJZAPEsevnApsMFiEEHRGaPid+IepN0sYDpsgPRmY25qsAAFRc\nAQDWBLgWhZ/3pH7URybJmj7wR6ESbA/WXNc/wc99Q+EGxgEAwu2nZUsL3it4\nHI7BggjPtUTSpBl2E7XQapmOSn/psgk=\n=/1j6\n-----END PGP PRIVATE KEY BLOCK-----\n",
+      "armor": "-----BEGIN PGP MESSAGE-----\n\nwV4Dj95qfO7bRiMSAQdAjXtUIj9iuUPA+ypaby6/sHOoHGJzHuXV/MLFxVpa\nQQAwJynHQW12ivog5MCVWsBiCDmiS6VTG6JkCFYUeqri2XAAlPDY9WWmRXcg\nZuh5AKq20k8BPe+OYfTxvr6Gr7RRrh/aKzGpD3QU7hy2yy9mvIc89Eufn8uL\n2tOxE/FExwwKm3pzmWMB+f2wxtyEw1esrtQivpOpk0coCqE1sx4HA8pl\n=3IBH\n-----END PGP MESSAGE-----\n",
+      "plaintext": "V4 test-only inner ev callback",
+      "expect": "decrypt_ok"
+    },
+    {
+      "role": "eV",
+      "fingerprint": "507c75720f82862d061172cea01e3ce329571517",
+      "publicKey": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdADzDqdf6gi7N1IsfLgddZIIVVlnakqS07\nbfoxbo7eFJjND1Y0IGVWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEKAePOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeIikbfmXpZ7fhNI6PsnJIQho5v/SbYTWwKrZ/c6u9j6AUVCggODAQWAAIB\nAhkBApsDAh4BFiEEUHx1cg+Chi0GEXLOoB484ylXFRcAAN8VAP9yUKL8plyN\nJfEkYto26p6D4cE9HTqSnhIRLuJfW3g0VAD+JVUwbykj6JkvGqDs3+VEKw3L\n4MWzC/xdRLIRGSzf0gfOOARrEJIqEgorBgEEAZdVAQUBAQdATSCu+KPrifbF\n7QTt2Y/rWIhM3+713EF6bbM7Q9vPOHgDAQgHwr4EGBYKAHAFgmsQkioJEKAe\nPOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdn\nWeIhCV847JtbiXbaBeZSRnsFOdfGomQb06OYLVHFfQKbDBYhBFB8dXIPgoYt\nBhFyzqAePOMpVxUXAAC4LAD/RPxN92ETmkiVE5Vb+A5rNk8tS93vJHAQ3GKf\nmEAlWVABAMVu7bcCHFv+k2hA1YNWJ3iMJoGOJalTTcRNoGrlxRcL\n=Kf2L\n-----END PGP PUBLIC KEY BLOCK-----\n",
+      "privateKey": "-----BEGIN PGP PRIVATE KEY BLOCK-----\n\nxVgEaxCSKhYJKwYBBAHaRw8BAQdADzDqdf6gi7N1IsfLgddZIIVVlnakqS07\nbfoxbo7eFJgAAP47qldaoNRyMXKKdVIiWd+6M8a/O2coSn7cRSS7lWiCdw/C\nzQ9WNCBlViBURVNUIE9OTFnCwBMEExYKAIUFgmsQkioDCwkHCRCgHjzjKVcV\nF0UUAAAAAAAcACBzYWx0QG5vdGF0aW9ucy5vcGVucGdwanMub3JniIpG35l6\nWe34TSOj7JySEIaOb/0m2E1sCq2f3OrvY+gFFQoIDgwEFgACAQIZAQKbAwIe\nARYhBFB8dXIPgoYtBhFyzqAePOMpVxUXAADfFQD/clCi/KZcjSXxJGLaNuqe\ng+HBPR06kp4SES7iX1t4NFQA/iVVMG8pI+iZLxqg7N/lRCsNy+DFswv8XUSy\nERks39IHx10EaxCSKhIKKwYBBAGXVQEFAQEHQE0grvij64n2xe0E7dmP61iI\nTN/u9dxBem2zO0Pbzzh4AwEIBwAA/3DZGisv5/SwypoOmVomIL2d6AKazQtZ\nRzcSE4Gr7P5QEArCvgQYFgoAcAWCaxCSKgkQoB484ylXFRdFFAAAAAAAHAAg\nc2FsdEBub3RhdGlvbnMub3BlbnBncGpzLm9yZ2dZ4iEJXzjsm1uJdtoF5lJG\newU518aiZBvTo5gtUcV9ApsMFiEEUHx1cg+Chi0GEXLOoB484ylXFRcAALgs\nAP9E/E33YROaSJUTlVv4Dms2Ty1L3e8kcBDcYp+YQCVZUAEAxW7ttwIcW/6T\naEDVg1YneIwmgY4lqVNNxE2gauXFFws=\n=eC0x\n-----END PGP PRIVATE KEY BLOCK-----\n",
+      "armor": "-----BEGIN PGP MESSAGE-----\n\nwV4DVU8HslZTvBUSAQdAD50UjXKgQU7AqS84PFXOHkjNywx3jRxhRF1u0xaZ\nrTQwdkUS0lj05Fdh2X4xtFQRiZBmKkqb/psnFx8ryBcjSKyRkB0xMm27t87+\neba1/6to0k8B5djWBKkkp5SPlHnr6Zwsdi6MiDUG/KZ7IdI0k89vvadvza9J\nCtRI49ZzXSWBUntaG6DwzCGQx3R08iGHncNRffK0LwJVjefSoYt6kKPQ\n=kkmC\n-----END PGP MESSAGE-----\n",
+      "plaintext": "V4 test-only inner eV callback",
+      "expect": "decrypt_ok"
+    }
+  ],
+  "negative": [
+    {
+      "id": "wrong-sid-key",
+      "mutation": "decrypt cv armor using cV key",
+      "expect": "decrypt_failed"
+    },
+    {
+      "id": "bad-armor",
+      "mutation": "truncate encrypted armor",
+      "expect": "decrypt_failed"
+    },
+    {
+      "id": "forgotten",
+      "mutation": "forget cv then TempSig/DecryptInner",
+      "expect": "unknown_sid"
+    }
+  ]
+}

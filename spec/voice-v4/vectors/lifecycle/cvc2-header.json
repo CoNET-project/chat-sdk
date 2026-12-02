@@ -1,0 +1,32 @@
+{
+  "source": "voice rule §2.3; §126 and §129.2 behavioral rules",
+  "scope": "Existing 24-byte decrypted CVC2 media header only. §126 proposed extra leading 4 bytes is unresolved; this vector does not assert a second field.",
+  "layout": "ver u8, kind u8, role u8, flags u8, seq u32 BE, captureMs u64 BE, frameId u32 BE, fragIdx u16 BE, fragCnt u16 BE",
+  "cases": [
+    {
+      "seq": 0,
+      "headerHex": "0200000000000000000001a2393368000000000700000001",
+      "expect": "first media frame accepted"
+    },
+    {
+      "seq": 2,
+      "headerHex": "0200000000000002000001a2393368000000000700000001",
+      "expect": "out-of-order nonduplicate accepted"
+    },
+    {
+      "seq": 2,
+      "headerHex": "0200000000000002000001a2393368000000000700000001",
+      "expect": "duplicate discarded"
+    },
+    {
+      "seq": 1,
+      "headerHex": "0200000000000001000001a2393368000000000700000001",
+      "expect": "late nonduplicate accepted within fixed buffer window"
+    },
+    {
+      "seq": 4294967295,
+      "headerHex": "02000000ffffffff000001a2393368000000000700000001",
+      "expect": "terminal; no wraparound transmission"
+    }
+  ]
+}

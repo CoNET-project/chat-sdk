@@ -1,0 +1,113 @@
+{
+  "source": "§83, §119, §123, §132",
+  "cases": [
+    {
+      "id": "prepare-caller",
+      "op": "Prepare",
+      "input": {
+        "role": "caller",
+        "sid": "11111111111111111111111111111111",
+        "needPgp": true
+      },
+      "expect": "ok, channel, unique temp and PGP"
+    },
+    {
+      "id": "prepare-callee",
+      "op": "Prepare",
+      "input": {
+        "role": "callee",
+        "sid": "33333333333333333333333333333333",
+        "needPgp": true
+      },
+      "expect": "ok, channel, unique temp and PGP"
+    },
+    {
+      "id": "duplicate-prepare",
+      "op": "Prepare",
+      "input": {
+        "role": "caller",
+        "sid": "11111111111111111111111111111111",
+        "needPgp": true
+      },
+      "expect": "bad_request; original key retained"
+    },
+    {
+      "id": "concurrent-prepare-same-sid",
+      "op": "Prepare",
+      "input": {
+        "role": "caller",
+        "sid": "11111111111111111111111111111111",
+        "needPgp": true
+      },
+      "expect": "exactly one ok, one bad_request; no key replacement"
+    },
+    {
+      "id": "forget-twice",
+      "op": "Forget",
+      "input": {
+        "sid": "11111111111111111111111111111111"
+      },
+      "expect": "ok both calls"
+    },
+    {
+      "id": "temp-sig-after-forget",
+      "op": "TempSig",
+      "input": {
+        "sid": "11111111111111111111111111111111",
+        "text": "test"
+      },
+      "expect": "unknown_sid"
+    },
+    {
+      "id": "decrypt-after-forget",
+      "op": "DecryptInner",
+      "input": {
+        "sid": "11111111111111111111111111111111",
+        "armor": "test"
+      },
+      "expect": "unknown_sid"
+    },
+    {
+      "id": "need-pgp-failed",
+      "op": "Prepare",
+      "input": {
+        "role": "caller",
+        "sid": "22222222222222222222222222222222",
+        "needPgp": true
+      },
+      "fault": "PGP unavailable",
+      "expect": "keygen_failed; no partial entry"
+    },
+    {
+      "id": "late-result",
+      "op": "Prepare",
+      "input": {
+        "role": "caller",
+        "sid": "22222222222222222222222222222222",
+        "needPgp": true
+      },
+      "fault": "response after 10s timeout and one retry",
+      "expect": "late key forgotten; no call resurrected"
+    },
+    {
+      "id": "restart",
+      "op": "TempSig",
+      "input": {
+        "sid": "33333333333333333333333333333333",
+        "text": "test"
+      },
+      "fault": "process restarted",
+      "expect": "unknown_sid"
+    },
+    {
+      "id": "account-switch",
+      "op": "DecryptInner",
+      "input": {
+        "sid": "33333333333333333333333333333333",
+        "armor": "test"
+      },
+      "fault": "account switched",
+      "expect": "unknown_sid"
+    }
+  ]
+}

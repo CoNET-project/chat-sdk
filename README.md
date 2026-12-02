@@ -6,6 +6,8 @@ Beamio CoNET Chat SDK — **runs the gossip transport entirely inside a Web Work
 
 > **Status (2026-11):** this tree is an older copy (0.2.x) of the SDK. The maintained spec and README live in SilentPassUI `vendor/conet-chat-sdk`. Parts of this README are out of date: Chat listens use `mailbox_listen` (not `mining` + `listenKind:'chat'`), and the 2026-11 privacy rollout (mailbox wrap on every send, one entry at a time, `streamKey`-sealed mailbox SSE, call offers only via the callee mailbox) changes the wire format without backward compatibility. This copy lacks the listen-health fixes of the maintained SDK (it reports `listening` on the entry's HTTP 200). See [CoNET Chat developer guide](https://gitbook.conet.network/l0/chat-developer-guide.html).
 
+> **Voice V4 contract (2026-12-02):** [`spec/voice-v4/CONTRACT-V4.md`](spec/voice-v4/CONTRACT-V4.md) and its deterministic vectors are the shared local contract for the five implementation packages. This spec does not claim that this older SDK implementation already supports V4 or that V4 has been released. Run `node spec/voice-v4/generate.mjs --check`, then verify `SHA256SUMS` from within `spec/voice-v4/`.
+
 ---
 
 ## Features

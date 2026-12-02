@@ -1,0 +1,80 @@
+{
+  "source": "§79.3–79.5, §96.1, §108.7",
+  "cases": [
+    {
+      "id": "auth-channel-swap",
+      "mutation": "use cv.auth at cV",
+      "expect": "reject"
+    },
+    {
+      "id": "auth-wrong-from",
+      "mutation": "set cv.auth.from to callee without resigning",
+      "expect": "reject"
+    },
+    {
+      "id": "auth-expired",
+      "mutation": "now=cv.auth.validUntil+1",
+      "expect": "reject"
+    },
+    {
+      "id": "auth-after-offer",
+      "mutation": "cv.auth.validUntil=offer.expiresAt+1",
+      "expect": "reject"
+    },
+    {
+      "id": "armor-tamper",
+      "mutation": "replace cv.tempPgpArmor with cV.tempPgpArmor",
+      "expect": "reject"
+    },
+    {
+      "id": "offer-key-tamper",
+      "mutation": "replace offer.cv.key with offer.cV.key",
+      "expect": "reject"
+    },
+    {
+      "id": "offer-to-tamper",
+      "mutation": "replace offer.to with caller address",
+      "expect": "reject"
+    },
+    {
+      "id": "accept-pay-tamper",
+      "mutation": "replace accept.cv_pay.maxBytes with 1",
+      "expect": "reject"
+    },
+    {
+      "id": "frame-replay",
+      "mutation": "deliver same authenticated seq=1 twice",
+      "expect": "second_discard"
+    },
+    {
+      "id": "frame-old-seq",
+      "mutation": "after accepted seq=2 deliver seq=1",
+      "expect": "discard"
+    },
+    {
+      "id": "frame-wrong-peer",
+      "mutation": "sign frame with callee while from remains caller",
+      "expect": "discard"
+    },
+    {
+      "id": "frame-wrong-session",
+      "mutation": "replace signed frame.sessionId with another call session",
+      "expect": "discard"
+    },
+    {
+      "id": "frame-wrong-direction",
+      "mutation": "replay signed control on opposite channel direction",
+      "expect": "discard"
+    },
+    {
+      "id": "frame-invalid-high-seq",
+      "mutation": "submit seq=999999 with invalid sig before valid seq=2",
+      "expect": "discard high seq; valid seq=2 remains acceptable"
+    },
+    {
+      "id": "frame-at-outside-window",
+      "mutation": "at outside approved T_sys window",
+      "expect": "discard; boundary TBD"
+    }
+  ]
+}

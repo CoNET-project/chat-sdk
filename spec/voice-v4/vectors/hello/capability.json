@@ -1,0 +1,150 @@
+{
+  "source": "§164–165, §174, §176, §178",
+  "releaseBase": [
+    "identity.provision",
+    "signing.local",
+    "lifecycle.daemon",
+    "inbound.deferAck",
+    "inbound.generation.v1",
+    "history.v2",
+    "call.control",
+    "voice.delegated",
+    "presence.query",
+    "mailbox.command",
+    "send.mailboxWrap",
+    "history.local.v1",
+    "history.page.v1",
+    "layout.cache.v1",
+    "identity.kpresent.v1",
+    "identity.native-keys.v1",
+    "wallet.passcode.v1"
+  ],
+  "v4Addition": "voiceCallV4",
+  "cases": [
+    {
+      "id": "ios-ok",
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "allow"
+    },
+    {
+      "id": "android-ok",
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "184"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "allow"
+    },
+    {
+      "id": "missing-capability",
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8",
+        "build": "105"
+      },
+      "capabilities": [],
+      "expect": "old_shell"
+    },
+    {
+      "id": "missing-native-app",
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "empty-version",
+      "nativeApp": {
+        "platform": "ios",
+        "version": "",
+        "build": "105"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "bad-version",
+      "nativeApp": {
+        "platform": "ios",
+        "version": "v1.5.8",
+        "build": "105"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "too-many-version-parts",
+      "nativeApp": {
+        "platform": "ios",
+        "version": "1.5.8.1.2",
+        "build": "105"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "bad-build",
+      "nativeApp": {
+        "platform": "android",
+        "version": "1.0.165",
+        "build": "10a"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "bad-platform",
+      "nativeApp": {
+        "platform": "web",
+        "version": "1.0.165",
+        "build": "184"
+      },
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    },
+    {
+      "id": "hello-timeout",
+      "fault": "no response in 10s",
+      "expect": "old_shell"
+    },
+    {
+      "id": "hello-malformed",
+      "fault": "malformed response",
+      "expect": "old_shell"
+    },
+    {
+      "id": "browser",
+      "environment": "pure browser",
+      "expect": "browser; shell gate does not apply"
+    },
+    {
+      "id": "zip-version-substitution",
+      "nativeApp": null,
+      "zipVersion": "0.53.75",
+      "capabilities": [
+        "voiceCallV4"
+      ],
+      "expect": "old_shell"
+    }
+  ]
+}
