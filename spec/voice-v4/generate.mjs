@@ -109,6 +109,35 @@ const makeHelloVectors=()=>({source:'Astra §3; iOS/Android call-v4-sdk BeamioCo
 if (new Set(helloRegistry).size!==helloRegistry.length || iosRelease.length!==20 || androidRelease.length!==18) throw Error('hello registry');
 const output={
  'lifecycle/cvc2-bytes.json':makeMediaVectors(channels,createdAt),
+ 'lifecycle/native-bridge-r4.json':{
+  source:'CONTRACT-V4 §7.1–7.3; PWA r4 handoff 66f535b5ee10452946da099f5f0bf0ef50eac156',
+  generation:'d4'.repeat(16),
+  nativeReady:{event:'voiceV4NativeReady',payload:{eoa:low(callee),ready:true},expect:'fresh current host instance with actual V4 runtime; SDK hello alone insufficient'},
+  outgoing:{command:'startSystemCall',payload:{prepareId:'prepare-test',dialId:'dial-test',displayName:'test only',offerCreatedAt:createdAt,dialerProto:4,callId,sessionId,peerAddress:low(callee),offer},expect:'host independently verifies complete signed offer before system call'},
+  incoming:{command:'reportIncomingSystemCall',payload:{proto:4,callId,sessionId,peerAddress:low(caller),to:low(callee),offer},expect:'host verifies complete offer before ringing; never V3 fallback'},
+  acceptReady:{event:'voiceV4AcceptReady',payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),offerSigSha256:sha(offer.sig),accept},expect:'callee host signs and verifies; PWA revalidates original offer and all four pay before one protected callback'},
+  acceptReceived:{command:'voiceV4AcceptReceived',reqId:10,payload:{callId,sessionId,eoa:low(caller),generation:'d4'.repeat(16),offer,accept},ack:{type:'ack',reqId:10,generation:'d4'.repeat(16),ok:true,result:{phase:'verified_accept'}},expect:'caller host rechecks retained original offer and accept/pay before any channel'},
+  unlock:{event:'incomingCallUnlockRequest',payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),remainingMs:10000,phase:'load'},shown:{type:'incomingCallUnlockShown',callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16)},reqId:11,ack:{type:'ack',reqId:11,generation:'d4'.repeat(16),ok:true,result:{unlocked:true,eoa:low(callee)}},resume:{command:'voiceV4ResumeAnswer',reqId:12,payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16)},ack:{type:'ack',reqId:12,generation:'d4'.repeat(16),ok:true,result:{phase:'answer_authorized'}},expect:'Shown once; ACK alone never authorizes; resume exact same tuple'}},
+  terminal:{event:'voiceV4Terminal',peer:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),cause:'authenticated_peer_end'},local:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),cause:'local_hangup'},loss:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),cause:'connection_lost'},expect:'host sends one terminal after verified peer frame; PWA clears once and never echoes hangup'},
+  negative:[
+   {id:'outgoing-missing-offer',mutation:'delete outgoing.payload.offer',expect:'reject before chat offer or microphone'},
+   {id:'incoming-proto-downgrade',mutation:'incoming.payload.proto=3 while signed offer.proto=4',expect:'reject before ringing'},
+   {id:'crossed-offer-account',mutation:'outgoing.payload.peerAddress=offer.from',expect:'reject'},
+   {id:'accept-missing-pay',mutation:'delete acceptReady.payload.accept.eV_pay',expect:'no callback, no listen'},
+   {id:'accept-pay-wrong-signer',mutation:'replace acceptReady.payload.accept.cv_pay.sig with caller signature',expect:'no callback, no listen'},
+   {id:'accept-other-offer',mutation:'replace acceptReceived.payload.offer.sig with another signed offer',expect:'negative ACK; no verified_accept'},
+   {id:'unlock-reload-old-generation',mutation:'after WebView reload send old unlock reqId=11 and generation',expect:'ignore old ACK/Shown; no authorize'},
+   {id:'unlock-cross-account',mutation:'unlock ACK result.eoa=caller instead of callee',expect:'ignore; no authorize'},
+   {id:'unlock-old-ack-same-reqid',mutation:'after reload reuse reqId=11 but old ACK has previous generation',expect:'ignore old ACK; no authorize'},
+   {id:'unlock-expired',mutation:'remainingMs=0 before Shown or ACK',expect:'no Shown or authorize'},
+   {id:'resume-without-ack',mutation:'send resume before matching successful unlock ACK',expect:'negative ACK; no authorize'},
+   {id:'forged-peer-end',mutation:'CVC2 end with invalid peer EIP-191 signature',expect:'no terminal event; remain active'},
+   {id:'duplicate-peer-end',mutation:'valid end twice on audio and video receive sid',expect:'one terminal; no echo'},
+   {id:'old-generation-terminal',mutation:'terminal event after generation rotated',expect:'ignore old event; current call remains'},
+   {id:'single-direction-silence',mutation:'no peer frame for 25s but local uplink accepted',expect:'no connection_lost'},
+   {id:'hello-without-native-ready',mutation:'voiceCallV4 in hello but no voiceV4NativeReady',expect:'fail closed before chat offer or answered state'}
+  ]
+ },
  'crypto/at-window.json':{source:'Astra §2; r2 now-60000 <= at <= now+5000 inclusive',cases:[...signedAtCases,{id:'duplicate',at:createdAt+2000,now:createdAt+2001,canonical:frameText,sig:frameSig,deliveries:2,expect:'first accept, second discard'},{id:'invalid-high-seq',at:createdAt+2000,now:createdAt+2001,high:{seq:999999,canonical:highText,sig:badHighSig,recovered:verifyMessage(highText,badHighSig).toLowerCase()},next:{seq:2,canonical:nextText,sig:nextSig,recovered:verifyMessage(nextText,nextSig).toLowerCase()},expect:'discard high, accept valid seq 2'}]},
  'lifecycle/route-unlock.json':{source:'Astra §1, §4, §6; r3 contract §3 and §5',unlockPhase:['load','input'],cases:[
   {id:'first-ready-caller',listen:['cv','cV'],sendTo:['ev','eV'],waitForPeerReadyBeforeSend:false,probe:'eligible relays until explicit ok:true',expect:'callee SSE receives ready on ev/eV'},
