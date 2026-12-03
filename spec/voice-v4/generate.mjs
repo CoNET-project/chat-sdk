@@ -61,6 +61,18 @@ for (const role of roles) {
 const payText=lines(...roles.map(role=>{const p=pay[`${role}_pay`];return `role:${role} temp:${p.temp} notAfter:${p.notAfter} maxBytes:${p.maxBytes} maxSeconds:${p.maxSeconds} sig:${p.sig}`}));
 const acceptText=lines('CoNET voice_call_accept_v4',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(callee)}`,`to:${low(caller)}`,`offerSigSha256:${sha(offer.sig)}`,`chansDigest:${sha(acceptChansText)}`,`payDigest:${sha(payText)}`,`createdAt:${createdAt+1000}`,`expiresAt:${expiresAt}`);
 const accept={type:'voice_call_accept_v1',proto:4,callId,sessionId,from:low(callee),to:low(caller),createdAt:createdAt+1000,expiresAt,ev:channels.ev,eV:channels.eV,...pay,sig:await callee.signMessage(acceptText)};
+const nativeAcceptInner = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/native-accept-inner.json'), 'utf8'));
+const nativeMessage = await openpgp.readMessage({armoredMessage:nativeAcceptInner.armor});
+const nativePlaintext = (await openpgp.decrypt({message:nativeMessage,decryptionKeys:await openpgp.readPrivateKey({armoredKey:keys.get('cv').privateKey}),format:'utf8'})).data;
+if (nativePlaintext !== JSON.stringify(accept)) throw new Error('Native inner fixture must decrypt to the complete signed accept');
+const recipientIds = nativeMessage.getEncryptionKeyIDs().map(id=>id.toHex());
+const matchingRoles=[];
+for (const role of ['cv','cV']) {
+  const key=await openpgp.readKey({armoredKey:keys.get(role).publicKey});
+  const encryptionKey=await key.getEncryptionKey();
+  if(recipientIds.includes(encryptionKey.getKeyID().toHex())) matchingRoles.push(role);
+}
+if(matchingRoles.length!==1 || matchingRoles[0]!=='cv') throw new Error('Native inner recipient must select exactly caller cv');
 const frameText=lines('CoNET voice_frame_v2','type:voice_end_v1',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(caller)}`,`at:${createdAt+2000}`,'seq:1');
 const frameSig=await caller.signMessage(frameText);
 if (verifyMessage(offerText,offer.sig).toLowerCase() !== low(caller) || verifyMessage(acceptText,accept.sig).toLowerCase() !== low(callee) || verifyMessage(frameText,frameSig).toLowerCase() !== low(caller)) throw new Error('Outer signature recovery failed');
@@ -136,6 +148,29 @@ const output={
    {id:'old-generation-terminal',mutation:'terminal event after generation rotated',expect:'ignore old event; current call remains'},
    {id:'single-direction-silence',mutation:'no peer frame for 25s but local uplink accepted',expect:'no connection_lost'},
    {id:'hello-without-native-ready',mutation:'voiceCallV4 in hello but no voiceV4NativeReady',expect:'fail closed before chat offer or answered state'}
+  ]
+ },
+ 'lifecycle/native-bridge-r5.json':{
+  source:'CONTRACT-V4 §7.1–7.3 r5; PWA VOICE-V4-NATIVE-HANDOFF-R6.md; test-only signed wire and encrypted inner fixture',
+  generation:'e5'.repeat(16),
+  transports:{android:{global:'BeamioShell',request:'postMessage(JSON.stringify({action,reqId,args}))',ack:'BeamioShell.onmessage',event:'cashtreesandroid',nestedEvent:'chatModuleEvent'},ios:{global:'CashTreesIOS',request:'CashTreesIOS.<action>({...args,reqId})',ack:'cashtreesios type=ack',event:'cashtreesios'},missingMethod:'not_supported; keep V4 closed; do not install partial BeamioShell on iOS'},
+  caller:{command:'voiceV4CreateOffer',reqId:21,payload:{to:low(callee),eoa:low(caller)},ack:{type:'ack',reqId:21,generation:'e5'.repeat(16),ok:true,result:{offer}},expect:'host owns cv/cV and complete signed offer; PWA independently verifies and binds before chat send'},
+  decrypt:{outerSigner:low(callee),command:'voiceV4DecryptInner',reqId:22,payload:{callId,sessionId,eoa:low(caller),generation:'e5'.repeat(16),armor:nativeAcceptInner.armor},selectedSid:channels.cv.sid,recipientKeyId:recipientIds[0],ack:{type:'ack',reqId:22,generation:'e5'.repeat(16),ok:true,result:{plaintext:nativePlaintext}},next:{command:'voiceV4AcceptReceived',reqId:23,payload:{callId,sessionId,eoa:low(caller),generation:'e5'.repeat(16),offer,accept},ack:{type:'ack',reqId:23,generation:'e5'.repeat(16),ok:true,result:{phase:'verified_accept'}}},expect:'outer signature first; exact recipient key ID selects cv; PWA then host independently verify accept/pay'},
+  coldAnswer:{source:'host retained verified offer and OS answer intent; replay after current WebView bridge ready',direct:{event:'incomingCallUnlockRequest',payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),remainingMs:10000,phase:'load'}},androidNested:{action:'chatModuleEvent',event:{action:'incomingCallUnlockRequest',callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16),remainingMs:10000,phase:'load'}},shown:{command:'incomingCallUnlockShown',reqId:24,payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16)}},unlockAck:{type:'ack',reqId:25,generation:'d4'.repeat(16),ok:true,result:{unlocked:true,eoa:low(callee)}},resume:{command:'voiceV4ResumeAnswer',reqId:26,payload:{callId,sessionId,eoa:low(callee),generation:'d4'.repeat(16)},ack:{type:'ack',reqId:26,generation:'d4'.repeat(16),ok:true,result:{phase:'answer_authorized'}}},expect:'Shown only for operable load; resume after unlock; AcceptReady only after authorize and signed accept/pay'},
+  negative:[
+   {id:'create-no-native-signer',mutation:'host SDK cannot sign complete offer',expect:'error; forget this call sid; no offer sent'},
+   {id:'create-ack-no-generation',mutation:'delete caller.ack.generation',expect:'no offer sent'},
+   {id:'create-ack-wrong-account',mutation:'caller.ack.result.offer.from=callee',expect:'no offer sent'},
+   {id:'decrypt-outer-signer',mutation:'decrypt.outerSigner=caller',expect:'do not call host decrypt'},
+   {id:'decrypt-wrong-recipient',mutation:'encrypt armor to unrelated key ID',expect:'negative ACK; no plaintext'},
+   {id:'decrypt-ambiguous-recipient',mutation:'armor names both cv and cV recipient key IDs',expect:'negative ACK; no plaintext'},
+   {id:'decrypt-stale-generation',mutation:'decrypt.payload.generation=old WebView generation',expect:'negative ACK; no accept handoff'},
+   {id:'decrypt-bad-armor',mutation:'decrypt.payload.armor=malformed PGP',expect:'negative ACK; no plaintext'},
+   {id:'decrypt-ack-mismatched-generation',mutation:'decrypt.ack.generation=old generation',expect:'ignore ACK; no accept handoff'},
+   {id:'resume-before-unlock',mutation:'send coldAnswer.resume before matching unlock ACK',expect:'negative ACK; no AcceptReady'},
+   {id:'resume-stale-intent',mutation:'cancel OS answer intent before resume',expect:'negative ACK; no AcceptReady'},
+   {id:'cold-event-no-source',mutation:'push or URL alone supplies incomingCallUnlockRequest',expect:'reject; no Shown or authorize'},
+   {id:'bridge-ios-partial-shell',mutation:'install BeamioShell with only V4 methods on iOS',expect:'reject bridge setup; do not reroute existing commands'}
   ]
  },
  'crypto/at-window.json':{source:'Astra §2; r2 now-60000 <= at <= now+5000 inclusive',cases:[...signedAtCases,{id:'duplicate',at:createdAt+2000,now:createdAt+2001,canonical:frameText,sig:frameSig,deliveries:2,expect:'first accept, second discard'},{id:'invalid-high-seq',at:createdAt+2000,now:createdAt+2001,high:{seq:999999,canonical:highText,sig:badHighSig,recovered:verifyMessage(highText,badHighSig).toLowerCase()},next:{seq:2,canonical:nextText,sig:nextSig,recovered:verifyMessage(nextText,nextSig).toLowerCase()},expect:'discard high, accept valid seq 2'}]},
@@ -261,6 +296,7 @@ for (const [name,value] of Object.entries(output)) {
 }
 const entries=Object.keys(output).sort().map(name=>`${sha(fs.readFileSync(path.join(root,'vectors',name)))}  vectors/${name}`);
 entries.push(`${sha(fs.readFileSync(path.join(root,'fixtures/test-only-pgp.json')))}  fixtures/test-only-pgp.json`);
+entries.push(`${sha(fs.readFileSync(path.join(root,'fixtures/native-accept-inner.json')))}  fixtures/native-accept-inner.json`);
 entries.push(`${sha(fs.readFileSync(path.join(root,'generate.mjs')))}  generate.mjs`);
 entries.push(`${sha(fs.readFileSync(path.join(root,'media-vectors.mjs')))}  media-vectors.mjs`);
 if (fs.existsSync(path.join(root,'vectors/relay/si-interop-result.json'))) entries.push(`${sha(fs.readFileSync(path.join(root,'vectors/relay/si-interop-result.json')))}  vectors/relay/si-interop-result.json`);

@@ -1,0 +1,360 @@
+{
+  "source": "CONTRACT-V4 §7.1–7.3 r5; PWA VOICE-V4-NATIVE-HANDOFF-R6.md; test-only signed wire and encrypted inner fixture",
+  "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+  "transports": {
+    "android": {
+      "global": "BeamioShell",
+      "request": "postMessage(JSON.stringify({action,reqId,args}))",
+      "ack": "BeamioShell.onmessage",
+      "event": "cashtreesandroid",
+      "nestedEvent": "chatModuleEvent"
+    },
+    "ios": {
+      "global": "CashTreesIOS",
+      "request": "CashTreesIOS.<action>({...args,reqId})",
+      "ack": "cashtreesios type=ack",
+      "event": "cashtreesios"
+    },
+    "missingMethod": "not_supported; keep V4 closed; do not install partial BeamioShell on iOS"
+  },
+  "caller": {
+    "command": "voiceV4CreateOffer",
+    "reqId": 21,
+    "payload": {
+      "to": "0x1563915e194d8cfba1943570603f7606a3115508",
+      "eoa": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a"
+    },
+    "ack": {
+      "type": "ack",
+      "reqId": 21,
+      "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+      "ok": true,
+      "result": {
+        "offer": {
+          "type": "voice_call_offer_v1",
+          "proto": 4,
+          "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+          "to": "0x1563915e194d8cfba1943570603f7606a3115508",
+          "codec": "opus",
+          "createdAt": 1796256000000,
+          "expiresAt": 1796256900000,
+          "timestamp": 1796256000000,
+          "cv": {
+            "sid": "11111111111111111111111111111111",
+            "key": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+            "wk": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+            "temp": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+            "tempPgpFpr": "ad8fdb96eb17c8eabbbf21c83ebc8623b5ff7be7",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdASTXvR5duaf/8+Etiws7Uc2MwfoDQDPcE\nCcZ87jvl+GTND1Y0IGN2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nED68hiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeSGWHkC9gtNLHOqxeSTVDx4IrZVoS8sDDeGFQMSDOAHwUVCggODAQWAAIB\nAhkBApsDAh4BFiEErY/blusXyOq7vyHIPryGI7X/e+cAAENtAQCjjRlvFKyQ\nTjSs6MVP6Q0Fs468yzdYLRwdgdhs7GXIpQD5Adil2fG+wOR/OFGrHnivoTML\n8BDrYJ9XDWiy2JWxbQzOOARrEJIqEgorBgEEAZdVAQUBAQdANSdM6RZxrSiM\nA/2SgzLRBX32KqnmvdOFF0kNeZ3aKGsDAQgHwr4EGBYKAHAFgmsQkioJED68\nhiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdw\nGbyKpqjJhn4GWp2gkd7LZ+RZ2ho/UJWAtpiAgmagpgKbDBYhBK2P25brF8jq\nu78hyD68hiO1/3vnAABS3gD/cRgqF28w+DgrUNADij1lN25C9jTMRo4YSTbY\nHDtToh4BAMFi3qXMTdw3LPF/+szl0U5hgyWcsRoDBWXdpgUcfHcO\n=fjL/\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+              "validUntil": 1796256900000,
+              "sig": "0x136b1d24f70854a7e3176eb8af048a3717f8b5dd37915642c08c6c1da669bd98503e0e569e75a9944523599231f98e70e283e9a4917f59cbadd359af8c65e1141b"
+            }
+          },
+          "cV": {
+            "sid": "22222222222222222222222222222222",
+            "key": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+            "wk": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+            "temp": "0x7564105e977516c53be337314c7e53838967bdac",
+            "tempPgpFpr": "d7ffac44c1e933b6bf9bde06fd752fa828ed48a3",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAI5ufGJ/qNDawkesshg29d/XJOvA6dTQh\nMvAIi9xsWaXND1Y0IGNWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEP11L6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmfl/Ctn8pcTDjysyrJ3D08ao9p4KztViPI80bDn5HeF4QUVCggODAQWAAIB\nAhkBApsDAh4BFiEE1/+sRMHpM7a/m94G/XUvqCjtSKMAACIqAQCoSDCjSJ0H\n0BAI9M3JTbNbErDkCRMgm2OeECmDRyXW5gD/VpSh/DDmIy+jmI9RX9zQ2TEs\njyfbiKU3JWCnez/x+A7OOARrEJIqEgorBgEEAZdVAQUBAQdAYoguO5DBXv3l\nAmfnNWK3CtSXhNoy11QEmQHtuARQ/i8DAQgHwr4EGBYKAHAFgmsQkioJEP11\nL6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdL\nr8NGJfpTv0dA2TOGE1cIbMOQdJ6Z1S/UG+kxPOfD5QKbDBYhBNf/rETB6TO2\nv5veBv11L6go7UijAACWMAEAm28cg3L5QICKnqCksxzGpgsbDEdcoI0283De\nXT/bvDABAPLtOUKgVTy/6cXKRk1GYpIlNbt03mNRY87ZlA9Z5DQI\n=Ctrc\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+              "validUntil": 1796256900000,
+              "sig": "0xda89a99b3b729303a866f37a6ed84547868ccafb26b710ff80c505a1e5a7beec30c43c736a3b936dec3ae0de1f29dfc555ba26279fc2463a33b3cee039ea5a491c"
+            }
+          },
+          "sig": "0x6f4b849460202290b4ff1d0276e0f5cd570d4c5464fca23fa5e56476ce7373da37b8008996a5f5f5da3d97ccd1d774744a1a8b3e7ad6514ecf2bfe7e45221c211c"
+        }
+      }
+    },
+    "expect": "host owns cv/cV and complete signed offer; PWA independently verifies and binds before chat send"
+  },
+  "decrypt": {
+    "outerSigner": "0x1563915e194d8cfba1943570603f7606a3115508",
+    "command": "voiceV4DecryptInner",
+    "reqId": 22,
+    "payload": {
+      "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "eoa": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+      "armor": "-----BEGIN PGP MESSAGE-----\n\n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\nkrt9xVWFWirBDS3xmm+Z8fVACw==\n=gHWp\n-----END PGP MESSAGE-----\n"
+    },
+    "selectedSid": "11111111111111111111111111111111",
+    "recipientKeyId": "ce43350f78dfa59e",
+    "ack": {
+      "type": "ack",
+      "reqId": 22,
+      "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+      "ok": true,
+      "result": {
+        "plaintext": "{\"type\":\"voice_call_accept_v1\",\"proto\":4,\"callId\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"sessionId\":\"b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\",\"from\":\"0x1563915e194d8cfba1943570603f7606a3115508\",\"to\":\"0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\",\"createdAt\":1796256001000,\"expiresAt\":1796256900000,\"ev\":{\"sid\":\"33333333333333333333333333333333\",\"key\":\"AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=\",\"wk\":\"BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=\",\"temp\":\"0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9\",\"tempPgpFpr\":\"1d119a3e277e21ea4dd2c603a6c80f466636e6ab\",\"tempPgpArmor\":\"-----BEGIN PGP PUBLIC KEY BLOCK-----\\n\\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAtGHS6o99to0wZ51p9sBfL4lSIpsSRa8d\\ngH0ujmwyNiXND1Y0IGV2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\\nEKbID0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\\ncmeD266J724Tu+u24YVpgksA9l9nHR4VtL2hYaoseZpyYAUVCggODAQWAAIB\\nAhkBApsDAh4BFiEEHRGaPid+IepN0sYDpsgPRmY25qsAAHgfAQC8Fx1pERyi\\ngnrW6PDCBnsZZLbTP3QGaD6cR4hsNHg3IgEA1StYEyrABUQ7THeuHx0moSM9\\ndTYveknyK0dJudFVggrOOARrEJIqEgorBgEEAZdVAQUBAQdALKNo1syUxL4W\\nnP+SlWavAfMStfeXQje6ONx9/4Ao4QsDAQgHwr4EGBYKAHAFgmsQkioJEKbI\\nD0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmfE\\nGTwlgsRRXHcCrOaBupzixEN0wSb6im6AiWQDxLHr5wKbDBYhBB0Rmj4nfiHq\\nTdLGA6bID0ZmNuarAABUXAEA1gS4FoWf96R+1EcmyZo+8EehEmwP1lzXP8HP\\nfUPhBsYBAMLtp2VLC94reByOwYIIz7VE0qQZdhO10GqZjkp/6bIJ\\n=74Mr\\n-----END PGP PUBLIC KEY BLOCK-----\\n\",\"auth\":{\"from\":\"0x1563915e194d8cfba1943570603f7606a3115508\",\"validUntil\":1796256900000,\"sig\":\"0xd78491cb961cc2ca597ed8b50e629f1f1f96ef7cbd83c78b264c2aa0c4af59463904c50d42175650ed802a8fc065a23a01e41bbbb68f1cef431d4bef419f0b531b\"}},\"eV\":{\"sid\":\"44444444444444444444444444444444\",\"key\":\"BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=\",\"wk\":\"CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=\",\"temp\":\"0xdb2430b4e9ac14be6554d3942822be74811a1af9\",\"tempPgpFpr\":\"507c75720f82862d061172cea01e3ce329571517\",\"tempPgpArmor\":\"-----BEGIN PGP PUBLIC KEY BLOCK-----\\n\\nxjMEaxCSKhYJKwYBBAHaRw8BAQdADzDqdf6gi7N1IsfLgddZIIVVlnakqS07\\nbfoxbo7eFJjND1Y0IGVWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\\nEKAePOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\\ncmeIikbfmXpZ7fhNI6PsnJIQho5v/SbYTWwKrZ/c6u9j6AUVCggODAQWAAIB\\nAhkBApsDAh4BFiEEUHx1cg+Chi0GEXLOoB484ylXFRcAAN8VAP9yUKL8plyN\\nJfEkYto26p6D4cE9HTqSnhIRLuJfW3g0VAD+JVUwbykj6JkvGqDs3+VEKw3L\\n4MWzC/xdRLIRGSzf0gfOOARrEJIqEgorBgEEAZdVAQUBAQdATSCu+KPrifbF\\n7QTt2Y/rWIhM3+713EF6bbM7Q9vPOHgDAQgHwr4EGBYKAHAFgmsQkioJEKAe\\nPOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdn\\nWeIhCV847JtbiXbaBeZSRnsFOdfGomQb06OYLVHFfQKbDBYhBFB8dXIPgoYt\\nBhFyzqAePOMpVxUXAAC4LAD/RPxN92ETmkiVE5Vb+A5rNk8tS93vJHAQ3GKf\\nmEAlWVABAMVu7bcCHFv+k2hA1YNWJ3iMJoGOJalTTcRNoGrlxRcL\\n=Kf2L\\n-----END PGP PUBLIC KEY BLOCK-----\\n\",\"auth\":{\"from\":\"0x1563915e194d8cfba1943570603f7606a3115508\",\"validUntil\":1796256900000,\"sig\":\"0x790c44f1ed828949fa9a1c5b7b189cff8f8ce0cd3f966e16adff00def5b888c224b21c5a12d8ad7b26cafacf26e59539a1b9317ac1168e8d9ab55ee16548dfea1b\"}},\"cv_pay\":{\"role\":\"cv\",\"temp\":\"0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb\",\"notAfter\":1796256900,\"maxBytes\":0,\"maxSeconds\":0,\"sig\":\"0xaf308ba3d145e1b065892f3611b0b17bcb2e4d3d73d04e0ad9c110ab928c283c55277f9e77ac848b3158da0ec2af1d72f0f2e6990630334ab723ea2adc8f06231b\"},\"cV_pay\":{\"role\":\"cV\",\"temp\":\"0x7564105e977516c53be337314c7e53838967bdac\",\"notAfter\":1796256900,\"maxBytes\":0,\"maxSeconds\":0,\"sig\":\"0xea4749b8bb2f65fb203952bc85b22d4ef297b8a734129289218eb0079f147bd368e0450c3130217342273c7a37893b2eb55b162153e2861c6e55619a82bff2f11c\"},\"ev_pay\":{\"role\":\"ev\",\"temp\":\"0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9\",\"notAfter\":1796256900,\"maxBytes\":0,\"maxSeconds\":0,\"sig\":\"0x89aed4c61c4adbe8f8ffbc101038f66cb6534005fa3123f071b4129b0356fc9f4bd030c8c439f6fb44e7bc4895e0bf5fe6a09881e4cd1f0c7754c3d06e22b7741c\"},\"eV_pay\":{\"role\":\"eV\",\"temp\":\"0xdb2430b4e9ac14be6554d3942822be74811a1af9\",\"notAfter\":1796256900,\"maxBytes\":0,\"maxSeconds\":0,\"sig\":\"0x0e499b5763db617a114988093159e22e398748319dea35fd9168b8cc3cb209fb0083fd3fbaaa55832672b8e0f2f0012d2ca8b0186e9c43d9848ad64d3c0a15821c\"},\"sig\":\"0xf9f952adea39e49b1456fc4238a4e550dd5f1cdad8ca6888e35743ca54a9f33f33cd751b2e499bd0b50b7d139bddca783e2d856635ef0b7dfadef0c0a884ef6a1b\"}"
+      }
+    },
+    "next": {
+      "command": "voiceV4AcceptReceived",
+      "reqId": 23,
+      "payload": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "eoa": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "offer": {
+          "type": "voice_call_offer_v1",
+          "proto": 4,
+          "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+          "to": "0x1563915e194d8cfba1943570603f7606a3115508",
+          "codec": "opus",
+          "createdAt": 1796256000000,
+          "expiresAt": 1796256900000,
+          "timestamp": 1796256000000,
+          "cv": {
+            "sid": "11111111111111111111111111111111",
+            "key": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+            "wk": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU=",
+            "temp": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+            "tempPgpFpr": "ad8fdb96eb17c8eabbbf21c83ebc8623b5ff7be7",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdASTXvR5duaf/8+Etiws7Uc2MwfoDQDPcE\nCcZ87jvl+GTND1Y0IGN2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nED68hiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeSGWHkC9gtNLHOqxeSTVDx4IrZVoS8sDDeGFQMSDOAHwUVCggODAQWAAIB\nAhkBApsDAh4BFiEErY/blusXyOq7vyHIPryGI7X/e+cAAENtAQCjjRlvFKyQ\nTjSs6MVP6Q0Fs468yzdYLRwdgdhs7GXIpQD5Adil2fG+wOR/OFGrHnivoTML\n8BDrYJ9XDWiy2JWxbQzOOARrEJIqEgorBgEEAZdVAQUBAQdANSdM6RZxrSiM\nA/2SgzLRBX32KqnmvdOFF0kNeZ3aKGsDAQgHwr4EGBYKAHAFgmsQkioJED68\nhiO1/3vnRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdw\nGbyKpqjJhn4GWp2gkd7LZ+RZ2ho/UJWAtpiAgmagpgKbDBYhBK2P25brF8jq\nu78hyD68hiO1/3vnAABS3gD/cRgqF28w+DgrUNADij1lN25C9jTMRo4YSTbY\nHDtToh4BAMFi3qXMTdw3LPF/+szl0U5hgyWcsRoDBWXdpgUcfHcO\n=fjL/\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+              "validUntil": 1796256900000,
+              "sig": "0x136b1d24f70854a7e3176eb8af048a3717f8b5dd37915642c08c6c1da669bd98503e0e569e75a9944523599231f98e70e283e9a4917f59cbadd359af8c65e1141b"
+            }
+          },
+          "cV": {
+            "sid": "22222222222222222222222222222222",
+            "key": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+            "wk": "BgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgYGBgY=",
+            "temp": "0x7564105e977516c53be337314c7e53838967bdac",
+            "tempPgpFpr": "d7ffac44c1e933b6bf9bde06fd752fa828ed48a3",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAI5ufGJ/qNDawkesshg29d/XJOvA6dTQh\nMvAIi9xsWaXND1Y0IGNWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEP11L6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmfl/Ctn8pcTDjysyrJ3D08ao9p4KztViPI80bDn5HeF4QUVCggODAQWAAIB\nAhkBApsDAh4BFiEE1/+sRMHpM7a/m94G/XUvqCjtSKMAACIqAQCoSDCjSJ0H\n0BAI9M3JTbNbErDkCRMgm2OeECmDRyXW5gD/VpSh/DDmIy+jmI9RX9zQ2TEs\njyfbiKU3JWCnez/x+A7OOARrEJIqEgorBgEEAZdVAQUBAQdAYoguO5DBXv3l\nAmfnNWK3CtSXhNoy11QEmQHtuARQ/i8DAQgHwr4EGBYKAHAFgmsQkioJEP11\nL6go7UijRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdL\nr8NGJfpTv0dA2TOGE1cIbMOQdJ6Z1S/UG+kxPOfD5QKbDBYhBNf/rETB6TO2\nv5veBv11L6go7UijAACWMAEAm28cg3L5QICKnqCksxzGpgsbDEdcoI0283De\nXT/bvDABAPLtOUKgVTy/6cXKRk1GYpIlNbt03mNRY87ZlA9Z5DQI\n=Ctrc\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+              "validUntil": 1796256900000,
+              "sig": "0xda89a99b3b729303a866f37a6ed84547868ccafb26b710ff80c505a1e5a7beec30c43c736a3b936dec3ae0de1f29dfc555ba26279fc2463a33b3cee039ea5a491c"
+            }
+          },
+          "sig": "0x6f4b849460202290b4ff1d0276e0f5cd570d4c5464fca23fa5e56476ce7373da37b8008996a5f5f5da3d97ccd1d774744a1a8b3e7ad6514ecf2bfe7e45221c211c"
+        },
+        "accept": {
+          "type": "voice_call_accept_v1",
+          "proto": 4,
+          "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+          "to": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+          "createdAt": 1796256001000,
+          "expiresAt": 1796256900000,
+          "ev": {
+            "sid": "33333333333333333333333333333333",
+            "key": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+            "wk": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=",
+            "temp": "0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9",
+            "tempPgpFpr": "1d119a3e277e21ea4dd2c603a6c80f466636e6ab",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdAtGHS6o99to0wZ51p9sBfL4lSIpsSRa8d\ngH0ujmwyNiXND1Y0IGV2IFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEKbID0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeD266J724Tu+u24YVpgksA9l9nHR4VtL2hYaoseZpyYAUVCggODAQWAAIB\nAhkBApsDAh4BFiEEHRGaPid+IepN0sYDpsgPRmY25qsAAHgfAQC8Fx1pERyi\ngnrW6PDCBnsZZLbTP3QGaD6cR4hsNHg3IgEA1StYEyrABUQ7THeuHx0moSM9\ndTYveknyK0dJudFVggrOOARrEJIqEgorBgEEAZdVAQUBAQdALKNo1syUxL4W\nnP+SlWavAfMStfeXQje6ONx9/4Ao4QsDAQgHwr4EGBYKAHAFgmsQkioJEKbI\nD0ZmNuarRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmfE\nGTwlgsRRXHcCrOaBupzixEN0wSb6im6AiWQDxLHr5wKbDBYhBB0Rmj4nfiHq\nTdLGA6bID0ZmNuarAABUXAEA1gS4FoWf96R+1EcmyZo+8EehEmwP1lzXP8HP\nfUPhBsYBAMLtp2VLC94reByOwYIIz7VE0qQZdhO10GqZjkp/6bIJ\n=74Mr\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+              "validUntil": 1796256900000,
+              "sig": "0xd78491cb961cc2ca597ed8b50e629f1f1f96ef7cbd83c78b264c2aa0c4af59463904c50d42175650ed802a8fc065a23a01e41bbbb68f1cef431d4bef419f0b531b"
+            }
+          },
+          "eV": {
+            "sid": "44444444444444444444444444444444",
+            "key": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+            "wk": "CAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=",
+            "temp": "0xdb2430b4e9ac14be6554d3942822be74811a1af9",
+            "tempPgpFpr": "507c75720f82862d061172cea01e3ce329571517",
+            "tempPgpArmor": "-----BEGIN PGP PUBLIC KEY BLOCK-----\n\nxjMEaxCSKhYJKwYBBAHaRw8BAQdADzDqdf6gi7N1IsfLgddZIIVVlnakqS07\nbfoxbo7eFJjND1Y0IGVWIFRFU1QgT05MWcLAEwQTFgoAhQWCaxCSKgMLCQcJ\nEKAePOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5v\ncmeIikbfmXpZ7fhNI6PsnJIQho5v/SbYTWwKrZ/c6u9j6AUVCggODAQWAAIB\nAhkBApsDAh4BFiEEUHx1cg+Chi0GEXLOoB484ylXFRcAAN8VAP9yUKL8plyN\nJfEkYto26p6D4cE9HTqSnhIRLuJfW3g0VAD+JVUwbykj6JkvGqDs3+VEKw3L\n4MWzC/xdRLIRGSzf0gfOOARrEJIqEgorBgEEAZdVAQUBAQdATSCu+KPrifbF\n7QTt2Y/rWIhM3+713EF6bbM7Q9vPOHgDAQgHwr4EGBYKAHAFgmsQkioJEKAe\nPOMpVxUXRRQAAAAAABwAIHNhbHRAbm90YXRpb25zLm9wZW5wZ3Bqcy5vcmdn\nWeIhCV847JtbiXbaBeZSRnsFOdfGomQb06OYLVHFfQKbDBYhBFB8dXIPgoYt\nBhFyzqAePOMpVxUXAAC4LAD/RPxN92ETmkiVE5Vb+A5rNk8tS93vJHAQ3GKf\nmEAlWVABAMVu7bcCHFv+k2hA1YNWJ3iMJoGOJalTTcRNoGrlxRcL\n=Kf2L\n-----END PGP PUBLIC KEY BLOCK-----\n",
+            "auth": {
+              "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+              "validUntil": 1796256900000,
+              "sig": "0x790c44f1ed828949fa9a1c5b7b189cff8f8ce0cd3f966e16adff00def5b888c224b21c5a12d8ad7b26cafacf26e59539a1b9317ac1168e8d9ab55ee16548dfea1b"
+            }
+          },
+          "cv_pay": {
+            "role": "cv",
+            "temp": "0x5cbdd86a2fa8dc4bddd8a8f69dba48572eec07fb",
+            "notAfter": 1796256900,
+            "maxBytes": 0,
+            "maxSeconds": 0,
+            "sig": "0xaf308ba3d145e1b065892f3611b0b17bcb2e4d3d73d04e0ad9c110ab928c283c55277f9e77ac848b3158da0ec2af1d72f0f2e6990630334ab723ea2adc8f06231b"
+          },
+          "cV_pay": {
+            "role": "cV",
+            "temp": "0x7564105e977516c53be337314c7e53838967bdac",
+            "notAfter": 1796256900,
+            "maxBytes": 0,
+            "maxSeconds": 0,
+            "sig": "0xea4749b8bb2f65fb203952bc85b22d4ef297b8a734129289218eb0079f147bd368e0450c3130217342273c7a37893b2eb55b162153e2861c6e55619a82bff2f11c"
+          },
+          "ev_pay": {
+            "role": "ev",
+            "temp": "0xe1fae9b4fab2f5726677ecfa912d96b0b683e6a9",
+            "notAfter": 1796256900,
+            "maxBytes": 0,
+            "maxSeconds": 0,
+            "sig": "0x89aed4c61c4adbe8f8ffbc101038f66cb6534005fa3123f071b4129b0356fc9f4bd030c8c439f6fb44e7bc4895e0bf5fe6a09881e4cd1f0c7754c3d06e22b7741c"
+          },
+          "eV_pay": {
+            "role": "eV",
+            "temp": "0xdb2430b4e9ac14be6554d3942822be74811a1af9",
+            "notAfter": 1796256900,
+            "maxBytes": 0,
+            "maxSeconds": 0,
+            "sig": "0x0e499b5763db617a114988093159e22e398748319dea35fd9168b8cc3cb209fb0083fd3fbaaa55832672b8e0f2f0012d2ca8b0186e9c43d9848ad64d3c0a15821c"
+          },
+          "sig": "0xf9f952adea39e49b1456fc4238a4e550dd5f1cdad8ca6888e35743ca54a9f33f33cd751b2e499bd0b50b7d139bddca783e2d856635ef0b7dfadef0c0a884ef6a1b"
+        }
+      },
+      "ack": {
+        "type": "ack",
+        "reqId": 23,
+        "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+        "ok": true,
+        "result": {
+          "phase": "verified_accept"
+        }
+      }
+    },
+    "expect": "outer signature first; exact recipient key ID selects cv; PWA then host independently verify accept/pay"
+  },
+  "coldAnswer": {
+    "source": "host retained verified offer and OS answer intent; replay after current WebView bridge ready",
+    "direct": {
+      "event": "incomingCallUnlockRequest",
+      "payload": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "remainingMs": 10000,
+        "phase": "load"
+      }
+    },
+    "androidNested": {
+      "action": "chatModuleEvent",
+      "event": {
+        "action": "incomingCallUnlockRequest",
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "remainingMs": 10000,
+        "phase": "load"
+      }
+    },
+    "shown": {
+      "command": "incomingCallUnlockShown",
+      "reqId": 24,
+      "payload": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+      }
+    },
+    "unlockAck": {
+      "type": "ack",
+      "reqId": 25,
+      "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+      "ok": true,
+      "result": {
+        "unlocked": true,
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508"
+      }
+    },
+    "resume": {
+      "command": "voiceV4ResumeAnswer",
+      "reqId": 26,
+      "payload": {
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "eoa": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+      },
+      "ack": {
+        "type": "ack",
+        "reqId": 26,
+        "generation": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+        "ok": true,
+        "result": {
+          "phase": "answer_authorized"
+        }
+      }
+    },
+    "expect": "Shown only for operable load; resume after unlock; AcceptReady only after authorize and signed accept/pay"
+  },
+  "negative": [
+    {
+      "id": "create-no-native-signer",
+      "mutation": "host SDK cannot sign complete offer",
+      "expect": "error; forget this call sid; no offer sent"
+    },
+    {
+      "id": "create-ack-no-generation",
+      "mutation": "delete caller.ack.generation",
+      "expect": "no offer sent"
+    },
+    {
+      "id": "create-ack-wrong-account",
+      "mutation": "caller.ack.result.offer.from=callee",
+      "expect": "no offer sent"
+    },
+    {
+      "id": "decrypt-outer-signer",
+      "mutation": "decrypt.outerSigner=caller",
+      "expect": "do not call host decrypt"
+    },
+    {
+      "id": "decrypt-wrong-recipient",
+      "mutation": "encrypt armor to unrelated key ID",
+      "expect": "negative ACK; no plaintext"
+    },
+    {
+      "id": "decrypt-ambiguous-recipient",
+      "mutation": "armor names both cv and cV recipient key IDs",
+      "expect": "negative ACK; no plaintext"
+    },
+    {
+      "id": "decrypt-stale-generation",
+      "mutation": "decrypt.payload.generation=old WebView generation",
+      "expect": "negative ACK; no accept handoff"
+    },
+    {
+      "id": "decrypt-bad-armor",
+      "mutation": "decrypt.payload.armor=malformed PGP",
+      "expect": "negative ACK; no plaintext"
+    },
+    {
+      "id": "decrypt-ack-mismatched-generation",
+      "mutation": "decrypt.ack.generation=old generation",
+      "expect": "ignore ACK; no accept handoff"
+    },
+    {
+      "id": "resume-before-unlock",
+      "mutation": "send coldAnswer.resume before matching unlock ACK",
+      "expect": "negative ACK; no AcceptReady"
+    },
+    {
+      "id": "resume-stale-intent",
+      "mutation": "cancel OS answer intent before resume",
+      "expect": "negative ACK; no AcceptReady"
+    },
+    {
+      "id": "cold-event-no-source",
+      "mutation": "push or URL alone supplies incomingCallUnlockRequest",
+      "expect": "reject; no Shown or authorize"
+    },
+    {
+      "id": "bridge-ios-partial-shell",
+      "mutation": "install BeamioShell with only V4 methods on iOS",
+      "expect": "reject bridge setup; do not reroute existing commands"
+    }
+  ]
+}
