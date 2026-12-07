@@ -43,9 +43,11 @@ for (const [i, role] of roles.entries()) {
   channels[role] = {sid, key:bytes32(i + 1), wk:bytes32(i + 5), temp, tempPgpFpr:f.fingerprint, tempPgpArmor:f.publicKey, auth:{from:low(owner),validUntil,sig}};
   authVectors[role] = {canonical,canonicalUtf8Hex:Buffer.from(canonical).toString('hex'),canonicalSha256:sha(canonical),sig,recovered:verifyMessage(canonical,sig).toLowerCase()};
 }
-const channelLine = role => {const c=channels[role]; return `role:${role} sid:${c.sid} key:${c.key} wk:${c.wk} temp:${c.temp} tempPgpFpr:${c.tempPgpFpr} armorSha256:${sha(c.tempPgpArmor)}`};
-const offerChansText = lines(...roles.slice(0,2).map(channelLine));
-const acceptChansText = lines(...roles.slice(2).map(channelLine));
+// B6 test relay labels (fixture values only; the protocol gives no sample node names)
+const relayLabel = {cv:'TESTRELAY1', cV:'TESTRELAY2', ev:'TESTRELAY3', eV:'TESTRELAY4'};
+const channelLine = (role, withRelay = false) => {const c=channels[role]; return `role:${role} sid:${c.sid} key:${c.key} wk:${c.wk} temp:${c.temp} tempPgpFpr:${c.tempPgpFpr} armorSha256:${sha(c.tempPgpArmor)}${withRelay ? ` relay:${relayLabel[role]}` : ''}`};
+const offerChansText = lines(...roles.slice(0,2).map(role => channelLine(role)));
+const acceptChansText = lines(...roles.slice(2).map(role => channelLine(role, true)));
 const offerText = lines('CoNET voice_call_offer_v4',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(caller)}`,`to:${low(callee)}`,`createdAt:${createdAt}`,`expiresAt:${expiresAt}`,`timestamp:${createdAt}`,'codec:opus',`chansDigest:${sha(offerChansText)}`);
 const offer = {type:'voice_call_offer_v1',proto:4,callId,sessionId,from:low(caller),to:low(callee),codec:'opus',createdAt,expiresAt,timestamp:createdAt,cv:channels.cv,cV:channels.cV,sig:await caller.signMessage(offerText)};
 const pay = {}, payVectors = {};
@@ -60,10 +62,21 @@ for (const role of roles) {
 }
 const payText=lines(...roles.map(role=>{const p=pay[`${role}_pay`];return `role:${role} temp:${p.temp} notAfter:${p.notAfter} maxBytes:${p.maxBytes} maxSeconds:${p.maxSeconds} sig:${p.sig}`}));
 const acceptText=lines('CoNET voice_call_accept_v4',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(callee)}`,`to:${low(caller)}`,`offerSigSha256:${sha(offer.sig)}`,`chansDigest:${sha(acceptChansText)}`,`payDigest:${sha(payText)}`,`createdAt:${createdAt+1000}`,`expiresAt:${expiresAt}`);
-const accept={type:'voice_call_accept_v1',proto:4,callId,sessionId,from:low(callee),to:low(caller),createdAt:createdAt+1000,expiresAt,ev:channels.ev,eV:channels.eV,...pay,sig:await callee.signMessage(acceptText)};
-const nativeAcceptInner = JSON.parse(fs.readFileSync(path.join(root, 'fixtures/native-accept-inner.json'), 'utf8'));
-const nativeMessage = await openpgp.readMessage({armoredMessage:nativeAcceptInner.armor});
-const nativePlaintext = (await openpgp.decrypt({message:nativeMessage,decryptionKeys:await openpgp.readPrivateKey({armoredKey:keys.get('cv').privateKey}),format:'utf8'})).data;
+const accept={type:'voice_call_accept_v1',proto:4,callId,sessionId,from:low(callee),to:low(caller),createdAt:createdAt+1000,expiresAt,ev:{...channels.ev,relay:relayLabel.ev},eV:{...channels.eV,relay:relayLabel.eV},...pay,sig:await callee.signMessage(acceptText)};
+const nativeFixturePath = path.join(root, 'fixtures/native-accept-inner.json');
+let nativeAcceptInner = JSON.parse(fs.readFileSync(nativeFixturePath, 'utf8'));
+const cvPrivateKey = await openpgp.readPrivateKey({armoredKey:keys.get('cv').privateKey});
+let nativeMessage = await openpgp.readMessage({armoredMessage:nativeAcceptInner.armor});
+let nativePlaintext = (await openpgp.decrypt({message:nativeMessage,decryptionKeys:cvPrivateKey,format:'utf8'})).data;
+if (nativePlaintext !== JSON.stringify(accept)) {
+  if (check) throw new Error('Native inner fixture is stale; run node generate.mjs');
+  // Re-encrypt only when the plaintext changed; later runs keep the file, so output stays byte-identical.
+  const armor = await openpgp.encrypt({message:await openpgp.createMessage({text:JSON.stringify(accept)}),encryptionKeys:await openpgp.readKey({armoredKey:keys.get('cv').publicKey}),format:'armored'});
+  nativeAcceptInner = {...nativeAcceptInner, armor};
+  fs.writeFileSync(nativeFixturePath, JSON.stringify(nativeAcceptInner, null, 2) + '\n');
+  nativeMessage = await openpgp.readMessage({armoredMessage:nativeAcceptInner.armor});
+  nativePlaintext = (await openpgp.decrypt({message:nativeMessage,decryptionKeys:cvPrivateKey,format:'utf8'})).data;
+}
 if (nativePlaintext !== JSON.stringify(accept)) throw new Error('Native inner fixture must decrypt to the complete signed accept');
 const recipientIds = nativeMessage.getEncryptionKeyIDs().map(id=>id.toHex());
 const matchingRoles=[];
@@ -119,7 +132,45 @@ const makeHelloVectors=()=>({source:'Astra §3; iOS/Android call-v4-sdk BeamioCo
  {id:'duplicate-name',capabilities:[...iosRelease,'voiceCallV4'],nativeApp:{platform:'ios',version:'1.5.8',build:'105'},expect:'reject'},
  {id:'browser',environment:'pure browser',expect:'shell gate does not apply'}]});
 if (new Set(helloRegistry).size!==helloRegistry.length || iosRelease.length!==20 || androidRelease.length!==18) throw Error('hello registry');
+// B6 relay announcement (CONTRACT-V4 r6; 协议页《Beamio Chat Voice V4 B6 中继告知》§1–§3)
+const relayRe = /^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/;
+const relayCases = [['TESTRELAY1',true],['A',true],['A'.repeat(63),true],['testrelay1',false],['-TESTRELAY',false],['TESTRELAY-',false],['203.0.113.7',false],['TEST_RELAY',false],['A'.repeat(64),false],['',false]];
+for (const [value, ok] of relayCases) if (relayRe.test(value) !== ok) throw new Error(`relay regex fixture mismatch: ${value}`);
+const readyAt = createdAt + 2000;
+const readyText = (w, voiceRelay, videoRelay) => lines('CoNET voice_frame_v2','type:voice_channel_ready_v3',`callId:${callId}`,`sessionId:${sessionId}`,`from:${low(w)}`,`at:${readyAt}`,'seq:1',`voiceRelay:${voiceRelay}`,`videoRelay:${videoRelay}`);
+const readyFrame = async (w, voiceRelay, videoRelay) => {
+  const text = readyText(w, voiceRelay, videoRelay), sig = await w.signMessage(text);
+  if (verifyMessage(text, sig).toLowerCase() !== low(w)) throw new Error('Ready signature failed');
+  return {canonical:text, canonicalUtf8Hex:Buffer.from(text).toString('hex'), canonicalSha256:sha(text), sig, recovered:verifyMessage(text, sig).toLowerCase(),
+    body:{type:'voice_channel_ready_v3', callId, sessionId, from:low(w), at:readyAt, seq:1, voiceRelay, videoRelay, sig}};
+};
+const readyCaller = await readyFrame(caller, relayLabel.cv, relayLabel.cV);
+const readyCallee = await readyFrame(callee, relayLabel.ev, relayLabel.eV);
+const tamperedReadyRecovered = verifyMessage(readyText(caller, 'TESTRELAY9', relayLabel.cV), readyCaller.sig).toLowerCase();
+if (tamperedReadyRecovered === low(caller)) throw new Error('Ready relay tamper must break the signature');
+const tamperedAcceptText = acceptText.replace(`chansDigest:${sha(acceptChansText)}`, `chansDigest:${sha(acceptChansText.replace('relay:TESTRELAY3', 'relay:TESTRELAY9'))}`);
+const tamperedAcceptRecovered = verifyMessage(tamperedAcceptText, accept.sig).toLowerCase();
+if (tamperedAcceptRecovered === low(callee)) throw new Error('Accept relay tamper must break the signature');
+const relayAnnounce = {
+  source:'CONTRACT-V4 r6 §1, §2.2, §2.6, §3; 协议页《Beamio Chat Voice V4 B6 中继告知》§1–§3; relay labels are test-only fixture values',
+  testRelayLabels:relayLabel,
+  ready:{caller:readyCaller, callee:readyCallee, expectCaller:'accept when from=caller; verifier checks voiceRelay/videoRelay regex and signature', expectCallee:'accept when from=callee'},
+  relayRegex:relayCases.map(([value, ok]) => ({value, expect:ok ? 'accept' : 'reject'})),
+  negative:[
+   {id:'offer-cv-relay-rejected',mutation:'offer.cv.relay="TESTRELAY1" (and offer.cV.relay)',expect:'reject: offer channel closed set unchanged'},
+   {id:'accept-ev-missing-relay',mutation:'delete accept.ev.relay',expect:'reject before callback verified'},
+   {id:'accept-eV-missing-relay',mutation:'delete accept.eV.relay',expect:'reject before callback verified'},
+   {id:'accept-relay-tamper-signature',mutation:'accept.ev.relay TESTRELAY3 -> TESTRELAY9, digest recomputed, accept.sig kept',recoveredAfterMutation:tamperedAcceptRecovered,expect:'signature fails: recovered != callee'},
+   {id:'accept-relay-regex-lowercase',mutation:'accept.ev.relay="testrelay3"',expect:'reject: regex'},
+   {id:'ready-relay-tamper-signature',mutation:'ready.voiceRelay TESTRELAY1 -> TESTRELAY9 with sig kept',recoveredAfterMutation:tamperedReadyRecovered,expect:'signature fails: recovered != caller'},
+   {id:'ready-missing-voiceRelay',mutation:'delete ready.body.voiceRelay',expect:'reject: closed set'},
+   {id:'ready-missing-videoRelay',mutation:'delete ready.body.videoRelay',expect:'reject: closed set'},
+   {id:'ready-relay-ip-address',mutation:'ready.voiceRelay="203.0.113.7"',expect:'reject: regex; no IP or public key allowed'},
+   {id:'end-with-relay',mutation:'voice_end_v1 body with voiceRelay field',expect:'reject: end closed set has no relay fields'}
+  ]
+};
 const output={
+ 'wire/relay-announce.json':relayAnnounce,
  'lifecycle/cvc2-bytes.json':makeMediaVectors(channels,createdAt),
  'lifecycle/native-bridge-r4.json':{
   source:'CONTRACT-V4 §7.1–7.3; PWA r4 handoff 66f535b5ee10452946da099f5f0bf0ef50eac156',

@@ -1,14 +1,18 @@
 # Beamio voice V4 冻结契约（五包共同基线）
 
+修订：r6：B6 中继告知（协议页《Beamio Chat Voice V4 B6 中继告知》，已批准）；r5 其余条文不变。
+
 状态：**r5 原生桥接补录（宿主签完整 offer、内层解密回交、双桥分派和冷启动接听恢复）；本机 SI 原函数隔离互通已验，尚未代表五包实现、现网同件互验或发布通过**。本文件为 PWA、iOS SDK、Android SDK、iOS 壳、Android 壳的同一份契约。规范来源为 `PROTOCOL-incoming-call-unlock-overlay-proposal-addendum-29-draft-v214-2026-11-21.md`（以下以 `§` 指其累计条款）、`conet-chat-voice-protocol.mdc`（下称「语音规则」）、`beamio-conet-chat-protocol.mdc`（下称「聊天规则」），以及项目方 `DECISION-owner-v4-hangup-immediate-end-2026-12-02.md`（下称「挂断裁定」）。后条替代前条；本文件明确列出已知替代关系。所有线格式的类型校验在签名校验之前执行，任何验证失败均不产生振铃、接通、状态变更或可区分的上行回执。〔§40、§52、§61、§108.7、§137、§142、§148、§157〕
 
 ## 1. 线格式与闭集
 
 `offer` 顶层必需键且仅可有：`{type:"voice_call_offer_v1",proto:4,callId,sessionId,from,to,codec,createdAt,expiresAt,timestamp,cv,cV,sig}`。`accept` 顶层必需键且仅可有：`{type:"voice_call_accept_v1",proto:4,callId,sessionId,from,to,createdAt,expiresAt,ev,eV,cv_pay,cV_pay,ev_pay,eV_pay,sig}`。`timestamp === createdAt` 仅适用于 offer。`accept` 无 `codec`、`timestamp`。`callId`、顶层 `sessionId`、每个 `channel.sid` 均是各自独立的 32 位小写 hex；`callId` 是来电标识，顶层 `sessionId` 绑定本通，四个 `channel.sid` 是四个中继定位符，不能以同一个顶层 `sessionId` 填四次。`from`、`to`、`temp`、`auth.from` 为 `0x` 加 40 位小写 hex。`createdAt`、`expiresAt`、`timestamp`、`auth.validUntil` 是 JSON 安全整数毫秒，不接受字符串、浮点、负数或布尔值。〔§83.1、§85.1–85.3、§105.2、§108.2–108.6、§140–144、§157.1、§173〕
 
-每条通道的键闭集为 `{sid,key,wk,temp,tempPgpFpr,tempPgpArmor?,auth}`；`auth` 的键闭集恰为 `{from,validUntil,sig}`。`tempPgpArmor` 出现时，`tempPgpFpr` 为从该 OpenPGP v4 公钥计算出的 40 位小写 hex 指纹；无用户侧临时 PGP 时 `tempPgpFpr:""` 且省略 armor。`key`、`wk` 的生成方各取 32 个随机原始字节，编码为 RFC 4648 标准 base64，带 `=` 补齐；核验方拒绝 hex、URL 安全变体、无补齐、非 canonical 编码，但不额外假定解码长度。`sig` 为 `0x` 开头的 EIP-191 hex 签名。私钥、`tk`、`callerPgp`、`callerRoute`、`callerTag`、`callerSignature` 和任意未知键一律拒绝。〔§94、§96.1、§107.4、§108.2、§128–130、§140–144〕
+offer 的 `cv/cV` 闭集不变，为 `{sid,key,wk,temp,tempPgpFpr,tempPgpArmor?,auth}`；accept 的 `ev/eV` 另须有 `relay`，闭集为 `{sid,key,wk,temp,tempPgpFpr,tempPgpArmor?,auth,relay}`（r6，B6）；`auth` 的键闭集恰为 `{from,validUntil,sig}`。`tempPgpArmor` 出现时，`tempPgpFpr` 为从该 OpenPGP v4 公钥计算出的 40 位小写 hex 指纹；无用户侧临时 PGP 时 `tempPgpFpr:""` 且省略 armor。`key`、`wk` 的生成方各取 32 个随机原始字节，编码为 RFC 4648 标准 base64，带 `=` 补齐；核验方拒绝 hex、URL 安全变体、无补齐、非 canonical 编码，但不额外假定解码长度。`sig` 为 `0x` 开头的 EIP-191 hex 签名。私钥、`tk`、`callerPgp`、`callerRoute`、`callerTag`、`callerSignature` 和任意未知键一律拒绝。〔§94、§96.1、§107.4、§108.2、§128–130、§140–144〕
 
 四个 `*_pay` 对象的闭集恰为 `{role,temp,notAfter,maxBytes,maxSeconds,sig}`，`role` 必须分别为 `cv/cV/ev/eV`，`temp` 必须匹配对应通道，付款签名者均为被叫账户 EOA。`notAfter` 是 Unix **秒**，其余时间字段是毫秒；`maxBytes`、`maxSeconds` 为非负 JSON 安全整数。不得带 `payer`。`pay` 只随 accept 交付，四份齐备才可建立通道。〔§85.2、§88、§93.2、§108.5–108.7、§140.3、§141〕
+
+**B6 中继告知字段（r6）**：`accept` 的 `ev`、`eV` 通道对象（受保护内层）必填 `relay`，表示被叫该通道的接收中继；`voice_channel_ready_v3` 正文必填 `voiceRelay`、`videoRelay`，表示发送方本人音频、视频接收通道的中继。节点标识为节点表 `domain`，大写，须匹配 `^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$`；不传 IP、不传公钥。上述字段只许出现在本段所列位置；`offer` 的 `cv/cV` 带 `relay` 即闭集不合格；聊天外层、mailbox 命令、`voice_listen`、推送、`/post` 明文一律不带。签名覆盖与闭集见 §2；收方解析与失败处理见 协议页《Beamio Chat Voice V4 B6 中继告知》§3。
 
 连接前控制类型仅 `voice_call_ringing_v1`、`voice_call_reject_v1`、`voice_call_timeout_v1`、`voice_end_v1`，顶层共用必需键 `{type,proto:4,callId,sessionId,from,to,createdAt,expiresAt,timestamp}`；reject 另需 `reason:"declined"|"busy"`，timeout 另需 `reason:"timeout"`。无 `proto`、`proto:3`、未知字段或类型错误均静默拒绝。`voice_end_v1` 的这个聊天信令形态**仅连接前**有效，不能结束已连接通话。连接后同名动作由第 5 节通道控制帧承载。〔§143.5–143.8、§144.1、§148.3、§157.1；§145 的可选 proto 已作废〕
 
@@ -19,19 +23,19 @@
 全部 canonical 为 **UTF-8、LF `\n` 连接、无 CR、无 BOM、无末尾 LF**，数值为十进制整数，不得用本地化数字或科学计数。签名是对 canonical UTF-8 字节执行 Ethereum EIP-191 `personal_sign`（`\x19Ethereum Signed Message:\n<byteLength>` 前缀由签名算法添加）；恢复地址小写后与指定账户逐字符比对。摘要为 SHA-256 小写 hex，**只在 canonical 出现，不作为线字段**。〔§33.1、§79.3、§94.2、§96.1、§108.1–108.7、§140〕
 
 1. **通道账户授权 `voice_pgp_auth_v1`**：逐行 `CoNET voice_pgp_auth_v1`、`callId:<id>`、`sessionId:<id>`、`channel:<role>`、`temp:<addr>`、`tempPgpFpr:<fingerprint or empty>`、`from:<owner EOA>`、`validUntil:<ms>`。签名者为该通道使用方账户：`cv/cV` 主叫，`ev/eV` 被叫。`auth` 内不重复指纹。`now ≤ validUntil ≤ offer.expiresAt`。旧 `voice_call_auth_v1` 已由 §96.1 取代。〔§85.1、§94.2、§96.1、§108.2、§128–129〕
-2. **通道摘要**：每条一行 `role:<role> sid:<sid> key:<key> wk:<wk> temp:<temp> tempPgpFpr:<fpr> armorSha256:<hex-or-empty>`；armor 摘要取其**原样 UTF-8**（含 armor 原有换行）的 SHA-256。offer 行顺序 `[cv,cV]`，accept `[ev,eV]`，两行 LF 连接再 SHA-256。〔§108.3〕
+2. **通道摘要**：每条一行 `role:<role> sid:<sid> key:<key> wk:<wk> temp:<temp> tempPgpFpr:<fpr> armorSha256:<hex-or-empty>`；armor 摘要取其**原样 UTF-8**（含 armor 原有换行）的 SHA-256。offer 行顺序 `[cv,cV]`，accept `[ev,eV]`，两行 LF 连接再 SHA-256。B6（r6）：accept 的 `ev/eV` 行末加 ` relay:<标识>`（一个空格）；`cv/cV` 行不变。〔§108.3〕
 3. **offer**：逐行为 `CoNET voice_call_offer_v4`、`callId:`、`sessionId:`、`from:`、`to:`、`createdAt:`、`expiresAt:`、`timestamp:`、`codec:`、`chansDigest:`，冒号后即字段值，顺序固定。签名者主叫 `from`，签名写 `offer.sig`。被叫核验 `to` 为本账户、`timestamp===createdAt`、重算摘要、两个 auth、两个 armor 指纹及有效期。〔§108.4、§108.7〕
 4. **pay**：逐行为 `conet.voice.sse.pay.v3`、`temp=<addr>`、`notAfter=<Unix秒>`、`maxBytes=<decimal>`、`maxSeconds=<decimal>`；签名者被叫账户。此语法依据中继 `voiceForward` 实现和 §95 的毫秒修订样本；§84.5 的付款方旧描述已由 §85.2、§88 改写。四行 pay 摘要文本按 `[cv,cV,ev,eV]`，每行 `role:<role> temp:<temp> notAfter:<seconds> maxBytes:<n> maxSeconds:<n> sig:<hex>`。〔§85.2、§88、§93.2、§95.1、§108.6〕
 5. **accept**：逐行为 `CoNET voice_call_accept_v4`、`callId:`、`sessionId:`、`from:`、`to:`、`offerSigSha256:`、`chansDigest:`、`payDigest:`、`createdAt:`、`expiresAt:`。`offerSigSha256` 对原 offer.sig 的**小写 `0x...` 文本 UTF-8**取 SHA-256；accept 的 `expiresAt` 与 offer 相等。签名者被叫账户。主叫必须持有并重验同通 offer，再核对 accept 账户、摘要、两个 auth、四份 pay 的签名与对应通道。〔§108.5–108.7〕
-6. **连接后状态控制帧**：逐行为 `CoNET voice_frame_v2`、`type:<type>`、`callId:<id>`、`sessionId:<id>`、`from:<peer EOA>`、`at:<ms>`、`seq:<integer>`。`seq` 在该通道同一方向从 1 起严格递增；`sig` 由账户 EOA 对此文本签，须恢复为当前会话绑定对端。**仅成功验签并核对 call/session/方向、新鲜度后才推进已接受 seq**。`voice_frame_v1` 已由 §79.3 取代。〔§75、§78–79〕
+6. **连接后状态控制帧**：逐行为 `CoNET voice_frame_v2`、`type:<type>`、`callId:<id>`、`sessionId:<id>`、`from:<peer EOA>`、`at:<ms>`、`seq:<integer>`。B6（r6）：`voice_channel_ready_v3` 另在 `seq:` 行后加 `voiceRelay:<标识>`、`videoRelay:<标识>` 两行，`voice_end_v1` 不变。`seq` 在该通道同一方向从 1 起严格递增；`sig` 由账户 EOA 对此文本签，须恢复为当前会话绑定对端。**仅成功验签并核对 call/session/方向、新鲜度后才推进已接受 seq**。`voice_frame_v1` 已由 §79.3 取代。〔§75、§78–79〕
 
 ## 3. 路由、隐私与媒体
 
-首个 offer 由主叫经聊天 `send`，外层仅加密给被叫长期聊天 PGP，按被叫长期 key ID 路由；推送仅唤醒，不携内容或主叫身份。callback/accept、ringing、reject、连接前 timeout/end 仍经聊天路由，外层按收件人长期 key ID 加密作投递寻址，**受保护内层**加密给该通已验签的对端临时 PGP。没有已认证对端临时公钥就不发送，不能退回长期 PGP 内层。每条聊天信令外层 envelope 仍需账户 EOA EIP-191 签名，接收方在解密与验证前不展示主叫身份。〔§61–63、§75、§94、§96.2、§103.1–103.3、§105.1、§107.1–107.2；聊天规则「投递隐私核对表」〕
+首个 offer 由主叫经聊天 `send`，外层仅加密给被叫长期聊天 PGP，按被叫长期 key ID 路由；推送仅唤醒，不携内容或主叫身份。callback/accept、ringing、reject、连接前 timeout/end 仍经聊天路由，外层按收件人长期 key ID 加密作投递寻址，**受保护内层**加密给该通已验签的对端临时 PGP。没有已认证对端临时公钥就不发送，不能退回长期 PGP 内层。每条聊天信令的 envelope 仍需账户 EOA EIP-191 签名；该 envelope 连同签名整体加密给收件人 user PGP，节点可见的外层不带签名。接收方在解密与验证前不展示主叫身份。〔§61–63、§75、§94、§96.2、§103.1–103.3、§105.1、§107.1–107.2；聊天规则「投递隐私核对表」〕
 
 **本契约的跨包实现决议**：内层 OpenPGP 消息带接收方 key ID，接收方仅在解开长期投递外层后，在该通已认证且由自己持有的两条临时公钥中按 recipient key ID 精确选出一条 `sid` 调用 `DecryptInner`；零个或多个匹配均失败关闭。发送方选择目标账户对应的已认证临时公钥时，优先语音通道（主叫 `cv`、被叫 `ev`），其缺失/失效时不得自动改长期密钥；如需改选视频通道，须在受保护内层与同通绑定下另发，不在节点可见外层增加 key ID。本段补足 §98.2、§107.2 未说明 `cv/cV` 具体选择的空白。〔§94.1、§98.2–98.3、§107.2、§119、§132；本契约实现决议〕
 
-callback **先经聊天路由**到主叫，主叫核验后才以四份 pay 建立中继通道。四通道 `cv/cV/ev/eV` 独立于聊天邮箱；每个 `channel.sid` 各自向中继 `voice_listen`，中继按该 sid 的会话表转发。ready、视频开关、连接后控制和音视频只在临时通道上走 CVC2，经随机 entry 的 HTTP `/post {data}` 与 SSE，不进入聊天历史、离线邮箱或推送。外层 CVC2 chunk 仅暴露通道定位与密文，不能带 `from`、钱包签名、`callId`、媒体类型、序号或时间戳；逐帧随机 entry，排除双方 mailbox。禁止 WebSocket，包括失败、重试、重连路径。〔§103.2–103.5、§105.2、§106、§107、§109–111、§115、§131；语音规则 §0、§2–3；聊天规则「严禁」；项目节点安全守则〕
+被叫先用 pay 建 `ev/eV` 两通道再发 callback；callback **先经聊天路由**到主叫，主叫核验后建 `cv/cV`。四通道 `cv/cV/ev/eV` 独立于聊天邮箱；每个 `channel.sid` 各自向中继 `voice_listen`，中继按该 sid 的会话表转发。ready、视频开关、连接后控制和音视频只在临时通道上走 CVC2，经随机 entry 的 HTTP `/post {data}` 与 SSE，不进入聊天历史、离线邮箱或推送。外层 CVC2 chunk 仅暴露通道定位与密文，不能带 `from`、钱包签名、`callId`、媒体类型、序号或时间戳；逐帧随机 entry，排除双方 mailbox。禁止 WebSocket，包括失败、重试、重连路径。〔§103.2–103.5、§105.2、§106、§107、§109–111、§115、§131；语音规则 §0、§2–3；聊天规则「严禁」；项目节点安全守则〕
 
 CVC2 二进制 literal 为 `CVC2[4] | L[16] | MAC[16] | B`，`L=hexDecode(channel.sid)`，`MAC=HMAC-SHA256(wk,L‖B)[:16]`，`B=nonce[12] | ciphertext | tag[16]`。AES-256-GCM 的 AAD 为 `CVC2‖L`；同一 `channel.key` 下 nonce 不得重复。接收方先核 literal 长度、L、MAC，再解密和校验明文；所有失败静默丢弃。SI 只核 L/MAC 并原样转发 B。**替代 r1「HMAC 仅覆盖 B」**，依据原 SI `chunkMac` 与 Astra §1。
 
@@ -41,11 +45,11 @@ CVC2 二进制 literal 为 `CVC2[4] | L[16] | MAC[16] | B`，`L=hexDecode(channe
 
 主叫监听 `cv/cV`、发往 `ev/eV`；被叫监听 `ev/eV`、发往 `cv/cV`。音频只在 `cv/ev`、视频只在 `cV/eV`；ready 和必要控制可发往对端接收通道。挂断至少发往对端音频接收通道，可冗余发往对端视频接收通道，每通道各用自身头序号和控制签名序号；不能向自有监听通道发送以冒充通知对端。**替代 r1「自有通道逐条发送」**，依据 Astra §1、SI 按 L 定向转发。
 
-`kind=2` 的首条 ready 正文为 UTF-8 JSON 闭集 `{type:"voice_channel_ready_v3",callId,sessionId,from,at,seq,sig}`；连接后挂断同一闭集但 `type:"voice_end_v1"`。其中 `seq` 是 §2.6 独立控制签名序号、首条为 1，按 `CoNET voice_frame_v2` canonical 签名；`at` 按 §8 新鲜度窗口。接收方先核 CVC2 L/MAC/GCM、头 role/kind/序号，再核正文闭集、签名账户、call/session、方向及控制序号，任何失败不推进两套序号。正文签名绑定 call/session/from/at/seq，实际通道 L 与方向另由 MAC 和已验证会话材料绑定。**补足 r1 ready 仅写名称、无可执行正文形态的空白**，依据 §79.3、Astra §1 与 SI 不透明转发边界。
+`kind=2` 的首条 ready 正文为 UTF-8 JSON 闭集 `{type:"voice_channel_ready_v3",callId,sessionId,from,at,seq,voiceRelay,videoRelay,sig}`（r6，B6）；连接后挂断闭集为 `{type:"voice_end_v1",callId,sessionId,from,at,seq,sig}`，不含中继字段。两个闭集分列，见 协议页《Beamio Chat Voice V4 B6 中继告知》§2。其中 `seq` 是 §2.6 独立控制签名序号、首条为 1，按 `CoNET voice_frame_v2` canonical 签名；`at` 按 §8 新鲜度窗口。接收方先核 CVC2 L/MAC/GCM、头 role/kind/序号，再核正文闭集、签名账户、call/session、方向及控制序号，任何失败不推进两套序号。正文签名绑定 call/session/from/at/seq，实际通道 L 与方向另由 MAC 和已验证会话材料绑定。**补足 r1 ready 仅写名称、无可执行正文形态的空白**，依据 §79.3、Astra §1 与 SI 不透明转发边界。
 
 中继监听适配沿用 SI 现行 `voice_listen v:3`：`{v:3,sessionId:channel.sid,wk:channel.wk,temp:channel.temp,timestamp:Unix秒,tempSig,pay}`。对选定中继的 route key ID，临时钱包经 SDK `TempSig` 签 `conet.voice.sse.listen.v3|sid|wk|RELAY_KEY_ID_UPPER|timestamp`；复用 accept 已验证 `*_pay` 的签名与数值，仅在**中继命令**的 `pay` 内补 `payer=accept.from`（被叫 EOA）。accept 的 pay 闭集仍无 payer。收到 SI `voice_ready` 的 `listen:3,v:2,sessionId` 并核对本通 sid 后才认本地监听已建立；SSE `{t:"c",d:base64(B)}` 的 d 只解为 B，再使用已绑定 sid/L 解密。**替代 r1 默认 V4 listen 与未说明 payer 的适配空白**，依据原 SI `verifyVoiceListenV3`、`handleVoiceChunk` 和 Astra §1。
 
-**首条 ready 与迁移**：双方各自先选一个非双方 mailbox 的合格中继，完成本端两条 v:3 listen；此选择不写进闭集 offer/accept。accept 走既有受保护聊天 callback 后，双方已持有四条已验证 sid/wk/pay，立即各自向**对端接收 sid**发送首条 CVC2 ready，不等待先收到对端 ready。发送方对当前经验证的合格中继集合逐个用随机非 mailbox entry 投递同一 ready literal，直到一个中继返回明确 `{ok:true}`；`target_voice_session_not_found` 仅表示该候选不中，超时/不可确认不算成功，不能据此宣告全局不存在。首个成功中继成为该对端 sid 的当前路由；一轮候选全部未找到时按 1/2/4/8 秒退避刷新候选并继续探测，直到 §5 建通期限，不把尚未监听的竞态直接判为最终失败。接收方须通过 SSE 收到并验证 ready，双方本端两监听就绪且对端相应 ready 齐备才进入 active。多中继重复由头 seq 去重。路由失败或接收方重连/迁移时刷新合格中继集合，对**同一 sid**重新探测、以明确接受的中继替换路由；接收方重开相同 sid 的 listen，旧会话须关闭或等失效，绝不复用已发送 nonce。集合为空或探测耗尽属于建通失败/连接故障，不降级聊天邮箱或长期 PGP。**补足 r1 删除 accept.relay 后首条 ready 无目的地的空白**；依据 Astra §1、§6 与原 SI 的目标 session 查找、HTTP `ok` 回执。
+**首条 ready 与迁移**：双方各自先选一个非双方 mailbox 的合格中继，完成本端两条 v:3 listen；接收中继经 accept 与 ready 告知（r6，B6）。accept 走既有受保护聊天 callback 后，双方已持有四条已验证 sid/wk/pay；首条 CVC2 ready 的目的地为对方 accept 或 ready 告知的中继，建通时序、投递、退避、迁移与失败结束状态按 协议页《Beamio Chat Voice V4 B6 中继告知》§3–§7 执行（r6，B6）。r5 逐台盲试条款已由该页 §13 替代，不再适用。
 
 ## 4. 临时密钥四入口（同一状态机）
 
@@ -92,9 +96,9 @@ accept 之前的本地取消：主叫尚无被叫认证临时公钥时，只结�
 
 桥消息只在可信进程内存中传递，不写 URL、日志、持久化或显示数据；原始签名对象与 armor 换行逐字节保留。桥顶层字段是绑定提示，不能替代 §1–§2 的完整验签。主叫 PWA `startSystemCall` 必传 `{prepareId,dialId,displayName,offerCreatedAt,dialerProto:4,callId,sessionId,peerAddress:offer.to,offer}`；被叫 PWA `reportIncomingSystemCall` 必传 `{proto:4,callId,sessionId,peerAddress:offer.from,to:offer.to,offer}`，其中 `offer` 是原始完整签名 `voice_call_offer_v1`，含 `cv/cV` 各自 sid、auth、sig。宿主在系统呼叫前独立核本机账户、对端、两个 ID、签名和有效期；被叫还须确认 PWA 入站已解密验签。缺字段、错配或无 V4 运行能力即失败关闭，不改报 `proto:3`。PWA 原生入口在真实运行就绪前不得发送聊天 offer、开麦或写已接；浏览器链独立。iOS 注入层必须原样转交嵌套 `offer`，Android 读取层必须继续核完整对象。〔PWA r4 原生交接候选 `66f535b5ee10452946da099f5f0bf0ef50eac156`；HI/HA r3 回执〕
 
-被叫宿主是原生接听的**唯一 accept 生成与签名者**：成功解锁 ACK 与同通恢复意图均完成、SDK `authorize` 成功后，宿主用本机 SDK 为 `ev/eV` 各 `Prepare`，以被叫 EOA 签两份 auth、四份 `cv_pay/cV_pay/ev_pay/eV_pay` 及完整 accept；四份 pay 的 `role/temp/notAfter/maxBytes/maxSeconds/sig` 逐项绑定原 offer、accept 通道和被叫账户，不把 `payer` 或 `relay` 写入 accept。宿主先用 SDK 验证自己的原 offer、accept、四份 pay，再向 PWA **仅发一次** `voiceV4AcceptReady{callId,sessionId,eoa,generation,offerSigSha256,accept}`；`offerSigSha256` 按 §2.5 计算。PWA 对照保留的原 offer 并独立验证完整 accept/pay，才由 PWA 作为唯一聊天上行者把原 accept 经受保护 callback 发出；桥事件或发送尝试本身不算对端收到、不算接通。重试复用同一已签 accept 和同一业务发送意图，不重新签出竞争 callback。
+被叫宿主是原生接听的**唯一 accept 生成与签名者**：成功解锁 ACK 与同通恢复意图均完成、SDK `authorize` 成功后，宿主用本机 SDK 为 `ev/eV` 各 `Prepare`，以被叫 EOA 签两份 auth、四份 `cv_pay/cV_pay/ev_pay/eV_pay` 及完整 accept；四份 pay 的 `role/temp/notAfter/maxBytes/maxSeconds/sig` 逐项绑定原 offer、accept 通道和被叫账户，不把 `payer` 写入 accept；`ev/eV` 带 `relay`，两监听就绪后才发 `voiceV4AcceptReady`（r6，B6）。宿主先用 SDK 验证自己的原 offer、accept、四份 pay，再向 PWA **仅发一次** `voiceV4AcceptReady{callId,sessionId,eoa,generation,offerSigSha256,accept}`；`offerSigSha256` 按 §2.5 计算。PWA 对照保留的原 offer 并独立验证完整 accept/pay，才由 PWA 作为唯一聊天上行者把原 accept 经受保护 callback 发出；桥事件或发送尝试本身不算对端收到、不算接通。重试复用同一已签 accept 和同一业务发送意图，不重新签出竞争 callback。
 
-主叫 PWA 收到受保护 callback 后先按 §3 解密、核 envelope 和完整 accept，再向宿主调用专用 `voiceV4AcceptReceived{callId,sessionId,eoa,generation,offer,accept}`。宿主必须从本通内存台账取出并重验**原** offer，拒绝与桥携 offer 不同的 `sig`、字段或账户；再由 SDK 独立核 accept、两份新 auth、四份 pay 的签名/通道绑定及到期。只有验证成功才回 `{type:"ack",reqId,generation,ok:true,result:{phase:"verified_accept"}}`；失败用 `ok:false,error:<code>`，不得以空对象或默认值表示成功。被叫宿主在本地签验通过后也进入 `verified_accept`。各宿主随后建立本端两监听、对端两 ready，才可报告 `voiceV4CallPhase{callId,sessionId,eoa,generation,phase:"channel_ready"|"active"}`；PWA 仅在同通 `active` 且宿主真实四通道运行就绪时写已接。`voiceV4AcceptReady` 是宿主→PWA 事件，`voiceV4AcceptReceived` 是 PWA→宿主命令；两者不可借用 `startSystemCall`、伪造 `acceptShape`，也不可从 hello 的 `voiceCallV4` 推断运行就绪。
+主叫 PWA 收到受保护 callback 后先按 §3 解密、核 envelope 和完整 accept，再向宿主调用专用 `voiceV4AcceptReceived{callId,sessionId,eoa,generation,offer,accept}`。宿主必须从本通内存台账取出并重验**原** offer，拒绝与桥携 offer 不同的 `sig`、字段或账户；再由 SDK 独立核 accept、两份新 auth、四份 pay 的签名/通道绑定及到期。只有验证成功才回 `{type:"ack",reqId,generation,ok:true,result:{phase:"verified_accept"}}`；失败用 `ok:false,error:<code>`，不得以空对象或默认值表示成功。被叫宿主在本地签验通过后也进入 `verified_accept`。被叫监听已在发 accept 前建立；此后顺序按 协议页《Beamio Chat Voice V4 B6 中继告知》§5，才可报告 `voiceV4CallPhase{callId,sessionId,eoa,generation,phase:"channel_ready"|"active"}`；PWA 仅在同通 `active` 且宿主真实四通道运行就绪时写已接。`voiceV4AcceptReady` 是宿主→PWA 事件，`voiceV4AcceptReceived` 是 PWA→宿主命令；两者不可借用 `startSystemCall`、伪造 `acceptShape`，也不可从 hello 的 `voiceCallV4` 推断运行就绪。
 
 ### 7.2 冷启动解锁请求代际
 
@@ -122,7 +126,7 @@ PWA 是本端用户挂断意图唯一产生者，向宿主发一次 `voiceV4Hang
 
 连接后签名控制的 `at` 毫秒窗口为 **`now−60000 ≤ at ≤ now+5000`，两侧含边界**；比较前验证 JSON 安全整数。过旧、未来越界、重连旧帧、重复帧及无效高 seq 均静默丢弃且不推进控制 seq。25 秒只用于 active 双条件失联。**替代 r1 `T_sys` 未定及五包 30/5、120/30 暂值**；依据 Astra §2、§79.3。此为统一工程参数，尚无 `T_sys` 实测；发布前须测同件时钟偏差、锁屏恢复和 SSE 延迟，不满足时只能由接口席统一重冻。
 
-r2 采用端侧适配现行 SI、原样转发 B；SI 不解析媒体头。`verifyVoiceListenV3`、`handleVoiceChunk` 的本机源码隔离验证见附录 A，不代表现网节点提交或制品基线。媒体头固定偏移 4 的 seq，§126「blob 最前 4 字节」不得产生第二序号。首条 ready 的路由探测和迁移见 §3；五包不得自行向 accept 增 relay 字段。挂断以项目方 2026-12-02 裁定取代 §103/105/107 不驱动对端结束的旧语句，并按 §3/§5 发往对端接收通道。生产状态、发布授权及跨端结果以当次证据为准。
+r2 采用端侧适配现行 SI、原样转发 B；SI 不解析媒体头。`verifyVoiceListenV3`、`handleVoiceChunk` 的本机源码隔离验证见附录 A，不代表现网节点提交或制品基线。媒体头固定偏移 4 的 seq，§126「blob 最前 4 字节」不得产生第二序号。中继告知、时序和迁移见 §3；除本契约列明字段外不得另增。挂断以项目方 2026-12-02 裁定取代 §103/105/107 不驱动对端结束的旧语句，并按 §3/§5 发往对端接收通道。生产状态、发布授权及跨端结果以当次证据为准。
 
 ## 附录 A：本机 SI 原实现隔离互通
 

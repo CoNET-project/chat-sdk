@@ -140,7 +140,8 @@
             "from": "0x1563915e194d8cfba1943570603f7606a3115508",
             "validUntil": 1796256900000,
             "sig": "0xd78491cb961cc2ca597ed8b50e629f1f1f96ef7cbd83c78b264c2aa0c4af59463904c50d42175650ed802a8fc065a23a01e41bbbb68f1cef431d4bef419f0b531b"
-          }
+          },
+          "relay": "TESTRELAY3"
         },
         "eV": {
           "sid": "44444444444444444444444444444444",
@@ -153,7 +154,8 @@
             "from": "0x1563915e194d8cfba1943570603f7606a3115508",
             "validUntil": 1796256900000,
             "sig": "0x790c44f1ed828949fa9a1c5b7b189cff8f8ce0cd3f966e16adff00def5b888c224b21c5a12d8ad7b26cafacf26e59539a1b9317ac1168e8d9ab55ee16548dfea1b"
-          }
+          },
+          "relay": "TESTRELAY4"
         },
         "cv_pay": {
           "role": "cv",
@@ -187,7 +189,7 @@
           "maxSeconds": 0,
           "sig": "0x0e499b5763db617a114988093159e22e398748319dea35fd9168b8cc3cb209fb0083fd3fbaaa55832672b8e0f2f0012d2ca8b0186e9c43d9848ad64d3c0a15821c"
         },
-        "sig": "0xf9f952adea39e49b1456fc4238a4e550dd5f1cdad8ca6888e35743ca54a9f33f33cd751b2e499bd0b50b7d139bddca783e2d856635ef0b7dfadef0c0a884ef6a1b"
+        "sig": "0x7e222af4914c1293aa85bd2a7acdeab840f303fd6a1ce0424559fa287b9371df6e77314fb303e2f9269ac490d728dda1d8594bb3541df93371c5dca449d20fde1c"
       }
     },
     "expect": "callee host signs and verifies; PWA revalidates original offer and all four pay before one protected callback"
@@ -259,7 +261,8 @@
             "from": "0x1563915e194d8cfba1943570603f7606a3115508",
             "validUntil": 1796256900000,
             "sig": "0xd78491cb961cc2ca597ed8b50e629f1f1f96ef7cbd83c78b264c2aa0c4af59463904c50d42175650ed802a8fc065a23a01e41bbbb68f1cef431d4bef419f0b531b"
-          }
+          },
+          "relay": "TESTRELAY3"
         },
         "eV": {
           "sid": "44444444444444444444444444444444",
@@ -272,7 +275,8 @@
             "from": "0x1563915e194d8cfba1943570603f7606a3115508",
             "validUntil": 1796256900000,
             "sig": "0x790c44f1ed828949fa9a1c5b7b189cff8f8ce0cd3f966e16adff00def5b888c224b21c5a12d8ad7b26cafacf26e59539a1b9317ac1168e8d9ab55ee16548dfea1b"
-          }
+          },
+          "relay": "TESTRELAY4"
         },
         "cv_pay": {
           "role": "cv",
@@ -306,7 +310,7 @@
           "maxSeconds": 0,
           "sig": "0x0e499b5763db617a114988093159e22e398748319dea35fd9168b8cc3cb209fb0083fd3fbaaa55832672b8e0f2f0012d2ca8b0186e9c43d9848ad64d3c0a15821c"
         },
-        "sig": "0xf9f952adea39e49b1456fc4238a4e550dd5f1cdad8ca6888e35743ca54a9f33f33cd751b2e499bd0b50b7d139bddca783e2d856635ef0b7dfadef0c0a884ef6a1b"
+        "sig": "0x7e222af4914c1293aa85bd2a7acdeab840f303fd6a1ce0424559fa287b9371df6e77314fb303e2f9269ac490d728dda1d8594bb3541df93371c5dca449d20fde1c"
       }
     },
     "ack": {

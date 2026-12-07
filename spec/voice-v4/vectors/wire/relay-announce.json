@@ -1,0 +1,145 @@
+{
+  "source": "CONTRACT-V4 r6 §1, §2.2, §2.6, §3; 协议页《Beamio Chat Voice V4 B6 中继告知》§1–§3; relay labels are test-only fixture values",
+  "testRelayLabels": {
+    "cv": "TESTRELAY1",
+    "cV": "TESTRELAY2",
+    "ev": "TESTRELAY3",
+    "eV": "TESTRELAY4"
+  },
+  "ready": {
+    "caller": {
+      "canonical": "CoNET voice_frame_v2\ntype:voice_channel_ready_v3\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a\nat:1796256002000\nseq:1\nvoiceRelay:TESTRELAY1\nvideoRelay:TESTRELAY2",
+      "canonicalUtf8Hex": "436f4e455420766f6963655f6672616d655f76320a747970653a766f6963655f6368616e6e656c5f72656164795f76330a63616c6c49643a61316131613161316131613161316131613161316131613161316131613161310a73657373696f6e49643a62326232623262326232623262326232623262326232623262326232623262320a66726f6d3a3078313965376533373665376332313362376537653765343663633730613564643038366461666632610a61743a313739363235363030323030300a7365713a310a766f69636552656c61793a5445535452454c4159310a766964656f52656c61793a5445535452454c415932",
+      "canonicalSha256": "e58496d8846e8a5a0b3aae8575c522ee464374ed1ddfd61157ef4d882e830365",
+      "sig": "0x18101b0793fd743d40b006f2d1e292ae108fbaa1e840e39f93aed793ef27756476b0afbf2374999aaef51b666e8681fb206f666764566b2a935f0c74e84646941c",
+      "recovered": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+      "body": {
+        "type": "voice_channel_ready_v3",
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "from": "0x19e7e376e7c213b7e7e7e46cc70a5dd086daff2a",
+        "at": 1796256002000,
+        "seq": 1,
+        "voiceRelay": "TESTRELAY1",
+        "videoRelay": "TESTRELAY2",
+        "sig": "0x18101b0793fd743d40b006f2d1e292ae108fbaa1e840e39f93aed793ef27756476b0afbf2374999aaef51b666e8681fb206f666764566b2a935f0c74e84646941c"
+      }
+    },
+    "callee": {
+      "canonical": "CoNET voice_frame_v2\ntype:voice_channel_ready_v3\ncallId:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\nsessionId:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2\nfrom:0x1563915e194d8cfba1943570603f7606a3115508\nat:1796256002000\nseq:1\nvoiceRelay:TESTRELAY3\nvideoRelay:TESTRELAY4",
+      "canonicalUtf8Hex": "436f4e455420766f6963655f6672616d655f76320a747970653a766f6963655f6368616e6e656c5f72656164795f76330a63616c6c49643a61316131613161316131613161316131613161316131613161316131613161310a73657373696f6e49643a62326232623262326232623262326232623262326232623262326232623262320a66726f6d3a3078313536333931356531393464386366626131393433353730363033663736303661333131353530380a61743a313739363235363030323030300a7365713a310a766f69636552656c61793a5445535452454c4159330a766964656f52656c61793a5445535452454c415934",
+      "canonicalSha256": "cea4ada9c21b834d9932f360aa8ce178aadd3181fe67be2185fa3b0ba5f00bb6",
+      "sig": "0xa7d7dce8207680b72d464b649968544e75280ed3355d947fede980442cd1fcc4390b8b7226483c092506d02c9f3135bd0806f63fb1b36a24abb3afcd2781277b1c",
+      "recovered": "0x1563915e194d8cfba1943570603f7606a3115508",
+      "body": {
+        "type": "voice_channel_ready_v3",
+        "callId": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "sessionId": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+        "from": "0x1563915e194d8cfba1943570603f7606a3115508",
+        "at": 1796256002000,
+        "seq": 1,
+        "voiceRelay": "TESTRELAY3",
+        "videoRelay": "TESTRELAY4",
+        "sig": "0xa7d7dce8207680b72d464b649968544e75280ed3355d947fede980442cd1fcc4390b8b7226483c092506d02c9f3135bd0806f63fb1b36a24abb3afcd2781277b1c"
+      }
+    },
+    "expectCaller": "accept when from=caller; verifier checks voiceRelay/videoRelay regex and signature",
+    "expectCallee": "accept when from=callee"
+  },
+  "relayRegex": [
+    {
+      "value": "TESTRELAY1",
+      "expect": "accept"
+    },
+    {
+      "value": "A",
+      "expect": "accept"
+    },
+    {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expect": "accept"
+    },
+    {
+      "value": "testrelay1",
+      "expect": "reject"
+    },
+    {
+      "value": "-TESTRELAY",
+      "expect": "reject"
+    },
+    {
+      "value": "TESTRELAY-",
+      "expect": "reject"
+    },
+    {
+      "value": "203.0.113.7",
+      "expect": "reject"
+    },
+    {
+      "value": "TEST_RELAY",
+      "expect": "reject"
+    },
+    {
+      "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "expect": "reject"
+    },
+    {
+      "value": "",
+      "expect": "reject"
+    }
+  ],
+  "negative": [
+    {
+      "id": "offer-cv-relay-rejected",
+      "mutation": "offer.cv.relay=\"TESTRELAY1\" (and offer.cV.relay)",
+      "expect": "reject: offer channel closed set unchanged"
+    },
+    {
+      "id": "accept-ev-missing-relay",
+      "mutation": "delete accept.ev.relay",
+      "expect": "reject before callback verified"
+    },
+    {
+      "id": "accept-eV-missing-relay",
+      "mutation": "delete accept.eV.relay",
+      "expect": "reject before callback verified"
+    },
+    {
+      "id": "accept-relay-tamper-signature",
+      "mutation": "accept.ev.relay TESTRELAY3 -> TESTRELAY9, digest recomputed, accept.sig kept",
+      "recoveredAfterMutation": "0x91ffc97cadd8b6f629f5f4e197a2d65572f3b60c",
+      "expect": "signature fails: recovered != callee"
+    },
+    {
+      "id": "accept-relay-regex-lowercase",
+      "mutation": "accept.ev.relay=\"testrelay3\"",
+      "expect": "reject: regex"
+    },
+    {
+      "id": "ready-relay-tamper-signature",
+      "mutation": "ready.voiceRelay TESTRELAY1 -> TESTRELAY9 with sig kept",
+      "recoveredAfterMutation": "0xf50871ab9bc0ba89044d1623819e34054bf9b8c4",
+      "expect": "signature fails: recovered != caller"
+    },
+    {
+      "id": "ready-missing-voiceRelay",
+      "mutation": "delete ready.body.voiceRelay",
+      "expect": "reject: closed set"
+    },
+    {
+      "id": "ready-missing-videoRelay",
+      "mutation": "delete ready.body.videoRelay",
+      "expect": "reject: closed set"
+    },
+    {
+      "id": "ready-relay-ip-address",
+      "mutation": "ready.voiceRelay=\"203.0.113.7\"",
+      "expect": "reject: regex; no IP or public key allowed"
+    },
+    {
+      "id": "end-with-relay",
+      "mutation": "voice_end_v1 body with voiceRelay field",
+      "expect": "reject: end closed set has no relay fields"
+    }
+  ]
+}
