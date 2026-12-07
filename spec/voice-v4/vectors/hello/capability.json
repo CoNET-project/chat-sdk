@@ -1,5 +1,5 @@
 {
-  "source": "Astra §3; iOS/Android call-v4-sdk BeamioConetChatProtocol source on 2026-12-02",
+  "source": "iOS/Android call-v4-sdk BeamioConetChatProtocol source on 2026-12-02",
   "sourceBaseline": {
     "ios": {
       "commit": "76e03b486aab5e7e66c4c28fa331170a24285c27",

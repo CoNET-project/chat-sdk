@@ -1,5 +1,5 @@
 {
-  "source": "Astra §1; original SI voiceForward.ts",
+  "source": "original SI voiceForward.ts",
   "format": "CVC2[4]|L[16]|MAC[16]|B; B=nonce[12]|ciphertext|tag[16]; plaintext=header[24]|payloadLen[4]|payload|zeroPad",
   "testOnly": true,
   "endianness": {

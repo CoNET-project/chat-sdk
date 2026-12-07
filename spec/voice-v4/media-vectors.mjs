@@ -88,7 +88,7 @@ export function makeMediaVectors(channels, createdAt) {
   for(const c of cases)if(decode(c.literalHex,c.channel)!=='accept')throw Error('bad positive '+c.id);
   for(const c of malformed)if(decode(c.literalHex)!==c.expect)throw Error('bad negative '+c.id+': '+decode(c.literalHex));
   const sse=`data: ${JSON.stringify({t:'c',d:Buffer.from(cases[0].blobHex,'hex').toString('base64')})}\r\n\r\n`;
-  return {source:'Astra §1; original SI voiceForward.ts',format:'CVC2[4]|L[16]|MAC[16]|B; B=nonce[12]|ciphertext|tag[16]; plaintext=header[24]|payloadLen[4]|payload|zeroPad',testOnly:true,endianness:{seqOffset:4,seq2Hex:'00000002',seq2BigEndian:2,seq2LittleEndianMisread:33554432,captureMsOffset:8,captureMsHex:cases[0].headerHex.slice(16,32),payloadLenOffset:24,payloadLen200Hex:'000000c8',payloadLen201Hex:'000000c9'},cases,malformed,sequence:[
+  return {source:'original SI voiceForward.ts',format:'CVC2[4]|L[16]|MAC[16]|B; B=nonce[12]|ciphertext|tag[16]; plaintext=header[24]|payloadLen[4]|payload|zeroPad',testOnly:true,endianness:{seqOffset:4,seq2Hex:'00000002',seq2BigEndian:2,seq2LittleEndianMisread:33554432,captureMsOffset:8,captureMsHex:cases[0].headerHex.slice(16,32),payloadLenOffset:24,payloadLen200Hex:'000000c8',payloadLen201Hex:'000000c9'},cases,malformed,sequence:[
     {id:'first-zero',channel:'ev',seq:0,expect:'accept'},
     {id:'out-of-order',channel:'ev',seq:2,expect:'accept within receive window'},
     {id:'duplicate',channel:'ev',seq:2,expect:'discard'},

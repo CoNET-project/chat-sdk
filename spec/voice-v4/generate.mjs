@@ -43,7 +43,7 @@ for (const [i, role] of roles.entries()) {
   channels[role] = {sid, key:bytes32(i + 1), wk:bytes32(i + 5), temp, tempPgpFpr:f.fingerprint, tempPgpArmor:f.publicKey, auth:{from:low(owner),validUntil,sig}};
   authVectors[role] = {canonical,canonicalUtf8Hex:Buffer.from(canonical).toString('hex'),canonicalSha256:sha(canonical),sig,recovered:verifyMessage(canonical,sig).toLowerCase()};
 }
-// B6 test relay labels (fixture values only; the protocol gives no sample node names)
+// Test relay labels (fixture values only; no sample node names are defined)
 const relayLabel = {cv:'TESTRELAY1', cV:'TESTRELAY2', ev:'TESTRELAY3', eV:'TESTRELAY4'};
 const channelLine = (role, withRelay = false) => {const c=channels[role]; return `role:${role} sid:${c.sid} key:${c.key} wk:${c.wk} temp:${c.temp} tempPgpFpr:${c.tempPgpFpr} armorSha256:${sha(c.tempPgpArmor)}${withRelay ? ` relay:${relayLabel[role]}` : ''}`};
 const offerChansText = lines(...roles.slice(0,2).map(role => channelLine(role)));
@@ -111,7 +111,7 @@ const badHighSig=await callee.signMessage(highText),nextSig=await caller.signMes
 if (verifyMessage(highText,badHighSig).toLowerCase()===low(caller)||verifyMessage(nextText,nextSig).toLowerCase()!==low(caller))throw Error('at seq signatures');
 const helloRegistry=['identity.provision','signing.local','lifecycle.daemon','inbound.deferAck','inbound.generation.v1','history.v2','call.control','voice.delegated','presence.query','mailbox.command','send.mailboxWrap','history.local.v1','history.page.v1','layout.cache.v1','identity.kpresent.v1','identity.native-keys.v1','wallet.passcode.v1','receipt.delivery.v1','identity.first.status.v1','voiceCallV4','identity.route-register.native.v1','wallet.credential.v1'];
 const iosRelease=helloRegistry.slice(0,20), androidRelease=helloRegistry.filter(x=>!['inbound.generation.v1','wallet.passcode.v1','identity.route-register.native.v1','wallet.credential.v1'].includes(x));
-const makeHelloVectors=()=>({source:'Astra §3; iOS/Android call-v4-sdk BeamioConetChatProtocol source on 2026-12-02',sourceBaseline:{ios:{commit:'76e03b486aab5e7e66c4c28fa331170a24285c27',sha256:'fb8497d7b79cd7296f72b8f95eb6e404ea359ec1218a88762a7d44ea9cb470e2'},android:{commit:'0d93a726c5fc4eb3d16a6e3a97af16fac55a58d1',sha256:'ced7d01481f946e60010b5d432357ed752c314219c3282c568ab0a9d08c58ea1'}},registry:helloRegistry,platforms:{
+const makeHelloVectors=()=>({source:'iOS/Android call-v4-sdk BeamioConetChatProtocol source on 2026-12-02',sourceBaseline:{ios:{commit:'76e03b486aab5e7e66c4c28fa331170a24285c27',sha256:'fb8497d7b79cd7296f72b8f95eb6e404ea359ec1218a88762a7d44ea9cb470e2'},android:{commit:'0d93a726c5fc4eb3d16a6e3a97af16fac55a58d1',sha256:'ced7d01481f946e60010b5d432357ed752c314219c3282c568ab0a9d08c58ea1'}},registry:helloRegistry,platforms:{
  ios:{release:iosRelease,qa:[...iosRelease,'identity.route-register.native.v1','wallet.credential.v1'],releaseCount:20,qaCount:22,nativeApp:{platform:'ios',version:'1.5.8',build:'105'}},
  android:{release:androidRelease,qa:[...androidRelease,'wallet.credential.v1'],releaseCount:18,qaCount:19,nativeApp:{platform:'android',version:'1.0.165',build:'184'}}
 },samples:{
@@ -132,7 +132,7 @@ const makeHelloVectors=()=>({source:'Astra §3; iOS/Android call-v4-sdk BeamioCo
  {id:'duplicate-name',capabilities:[...iosRelease,'voiceCallV4'],nativeApp:{platform:'ios',version:'1.5.8',build:'105'},expect:'reject'},
  {id:'browser',environment:'pure browser',expect:'shell gate does not apply'}]});
 if (new Set(helloRegistry).size!==helloRegistry.length || iosRelease.length!==20 || androidRelease.length!==18) throw Error('hello registry');
-// B6 relay announcement (CONTRACT-V4 r6; 协议页《Beamio Chat Voice V4 B6 中继告知》§1–§3)
+// Relay announcement (CONTRACT-V4 r6, §1–§3)
 const relayRe = /^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/;
 const relayCases = [['TESTRELAY1',true],['A',true],['A'.repeat(63),true],['testrelay1',false],['-TESTRELAY',false],['TESTRELAY-',false],['203.0.113.7',false],['TEST_RELAY',false],['A'.repeat(64),false],['',false]];
 for (const [value, ok] of relayCases) if (relayRe.test(value) !== ok) throw new Error(`relay regex fixture mismatch: ${value}`);
@@ -152,7 +152,7 @@ const tamperedAcceptText = acceptText.replace(`chansDigest:${sha(acceptChansText
 const tamperedAcceptRecovered = verifyMessage(tamperedAcceptText, accept.sig).toLowerCase();
 if (tamperedAcceptRecovered === low(callee)) throw new Error('Accept relay tamper must break the signature');
 const relayAnnounce = {
-  source:'CONTRACT-V4 r6 §1, §2.2, §2.6, §3; 协议页《Beamio Chat Voice V4 B6 中继告知》§1–§3; relay labels are test-only fixture values',
+  source:'CONTRACT-V4 r6 §1, §2.2, §2.6, §3; relay labels are test-only fixture values',
   testRelayLabels:relayLabel,
   ready:{caller:readyCaller, callee:readyCallee, expectCaller:'accept when from=caller; verifier checks voiceRelay/videoRelay regex and signature', expectCallee:'accept when from=callee'},
   relayRegex:relayCases.map(([value, ok]) => ({value, expect:ok ? 'accept' : 'reject'})),
@@ -224,8 +224,8 @@ const output={
    {id:'bridge-ios-partial-shell',mutation:'install BeamioShell with only V4 methods on iOS',expect:'reject bridge setup; do not reroute existing commands'}
   ]
  },
- 'crypto/at-window.json':{source:'Astra §2; r2 now-60000 <= at <= now+5000 inclusive',cases:[...signedAtCases,{id:'duplicate',at:createdAt+2000,now:createdAt+2001,canonical:frameText,sig:frameSig,deliveries:2,expect:'first accept, second discard'},{id:'invalid-high-seq',at:createdAt+2000,now:createdAt+2001,high:{seq:999999,canonical:highText,sig:badHighSig,recovered:verifyMessage(highText,badHighSig).toLowerCase()},next:{seq:2,canonical:nextText,sig:nextSig,recovered:verifyMessage(nextText,nextSig).toLowerCase()},expect:'discard high, accept valid seq 2'}]},
- 'lifecycle/route-unlock.json':{source:'Astra §1, §4, §6; r3 contract §3 and §5',unlockPhase:['load','input'],cases:[
+ 'crypto/at-window.json':{source:'r2 now-60000 <= at <= now+5000 inclusive',cases:[...signedAtCases,{id:'duplicate',at:createdAt+2000,now:createdAt+2001,canonical:frameText,sig:frameSig,deliveries:2,expect:'first accept, second discard'},{id:'invalid-high-seq',at:createdAt+2000,now:createdAt+2001,high:{seq:999999,canonical:highText,sig:badHighSig,recovered:verifyMessage(highText,badHighSig).toLowerCase()},next:{seq:2,canonical:nextText,sig:nextSig,recovered:verifyMessage(nextText,nextSig).toLowerCase()},expect:'discard high, accept valid seq 2'}]},
+ 'lifecycle/route-unlock.json':{source:'r3 contract §3 and §5',unlockPhase:['load','input'],cases:[
   {id:'first-ready-caller',listen:['cv','cV'],sendTo:['ev','eV'],waitForPeerReadyBeforeSend:false,probe:'eligible relays until explicit ok:true',expect:'callee SSE receives ready on ev/eV'},
   {id:'first-ready-callee',listen:['ev','eV'],sendTo:['cv','cV'],waitForPeerReadyBeforeSend:false,probe:'eligible relays until explicit ok:true',expect:'caller SSE receives ready on cv/cV'},
   {id:'migration',sameSid:true,steps:['old route fails','receiver relistens same sid on new relay','sender refreshes candidates and probes with new nonce','explicit ok:true replaces route'],expect:'no mailbox fallback'},

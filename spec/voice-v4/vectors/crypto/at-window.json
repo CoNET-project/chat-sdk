@@ -1,5 +1,5 @@
 {
-  "source": "Astra §2; r2 now-60000 <= at <= now+5000 inclusive",
+  "source": "r2 now-60000 <= at <= now+5000 inclusive",
   "cases": [
     {
       "id": "past-inside-1ms",
