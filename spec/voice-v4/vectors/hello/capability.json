@@ -27,7 +27,6 @@
     "layout.cache.v1",
     "identity.kpresent.v1",
     "identity.native-keys.v1",
-    "wallet.passcode.v1",
     "receipt.delivery.v1",
     "identity.first.status.v1",
     "voiceCallV4",
