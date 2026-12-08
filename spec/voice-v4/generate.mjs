@@ -202,7 +202,7 @@ const output={
   ]
  },
  'lifecycle/native-bridge-r5.json':{
-  source:'CONTRACT-V4 §7.1–7.3 r5; PWA VOICE-V4-NATIVE-HANDOFF-R6.md; test-only signed wire and encrypted inner fixture',
+  source:'CONTRACT-V4 §7.1–7.3 r5; PWA native-bridge handoff (r6); test-only signed wire and encrypted inner fixture',
   generation:'e5'.repeat(16),
   transports:{android:{global:'BeamioShell',request:'postMessage(JSON.stringify({action,reqId,args}))',ack:'BeamioShell.onmessage',event:'cashtreesandroid',nestedEvent:'chatModuleEvent'},ios:{global:'CashTreesIOS',request:'CashTreesIOS.<action>({...args,reqId})',ack:'cashtreesios type=ack',event:'cashtreesios'},missingMethod:'not_supported; keep V4 closed; do not install partial BeamioShell on iOS'},
   caller:{command:'voiceV4CreateOffer',reqId:21,payload:{to:low(callee),eoa:low(caller)},ack:{type:'ack',reqId:21,generation:'e5'.repeat(16),ok:true,result:{offer}},expect:'host owns cv/cV and complete signed offer; PWA independently verifies and binds before chat send'},

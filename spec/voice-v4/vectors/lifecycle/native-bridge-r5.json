@@ -1,5 +1,5 @@
 {
-  "source": "CONTRACT-V4 §7.1–7.3 r5; PWA VOICE-V4-NATIVE-HANDOFF-R6.md; test-only signed wire and encrypted inner fixture",
+  "source": "CONTRACT-V4 §7.1–7.3 r5; PWA native-bridge handoff (r6); test-only signed wire and encrypted inner fixture",
   "generation": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
   "transports": {
     "android": {
